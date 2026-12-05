@@ -6,8 +6,8 @@
 |---|---|
 | 每页幻灯片的 HTML 源码（含英文讲稿 `<aside>`） | `deck/slides/*.html`，顺序见 `deck/deck.json` 的 `order` |
 | 共用样式（1920×1080 版式、配色、公式样式） | `deck/deck.css` |
-| 幻灯片里的四张图（基于测试集 run 0057） | `fig/*.png` |
-| 画图脚本 | `make_slide_figures.py` |
+| 幻灯片里的八张实测图（4 张测试结果图 + 4 张数据/几何/算力叙事图） | `fig/*.png` |
+| 测试结果画图脚本 / 叙事数据画图脚本 | `make_slide_figures.py`、`make_story_figures.py` |
 | 组装与导出脚本（生成本地 HTML 与 16:9 PDF） | `build_presentation.py` |
 | 本地可直接演示的网页版（支持方向键翻页、`N` 键看讲稿、`F` 键全屏） | `presentation.html` |
 | 导出好的 16:9 汇报 PDF | `Group12_Presentation_MCE5901.pdf` |

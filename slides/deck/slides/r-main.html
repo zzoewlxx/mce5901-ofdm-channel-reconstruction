@@ -1,11 +1,27 @@
 <section id="r-main" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 3 · RESULT 1 · TEST RUN 0057</p>
-  <span class="speaker-badge">Speaker 3 · Neural Models &amp; 64-sc</span>
+<p class="kicker">06 · Test Run 0057 · Classical Baselines</p>
+<h2>Covariance LMMSE crushes interpolation — and splines backfire</h2>
+
+<div class="split-stat-chart">
+  <div class="stat-rail">
+    <div class="rail-item">
+      <p class="rail-big">+1.7 to +9.7 dB</p>
+      <p class="rail-desc"><b>LMMSE over linear interpolation</b> across 4–16 pilots and 0–30 dB (paired 95% CI ≤ ±0.13 dB). LMMSE pools noise across all pilots.</p>
+    </div>
+    <div class="rail-item">
+      <p class="rail-big ink">~2.5 dB</p>
+      <p class="rail-desc"><b>Cost per halving of pilots</b> for LMMSE (2.3–2.7 dB), directly quantifying the pilot-overhead vs. accuracy trade-off.</p>
+    </div>
+    <div class="rail-item">
+      <p class="rail-big co">−0.8 to −1.5 dB</p>
+      <p class="rail-desc"><b>Cubic spline is worse than linear</b> at every SNR: on a smooth channel, spline weights only amplify pilot noise.</p>
+    </div>
+  </div>
+  <div>
+    <img class="seamless-img" src="../../fig/s_nmse.png" alt="NMSE vs pilot SNR on test run 0057 for 16, 8, and 4 pilots.">
+  </div>
 </div>
-<h2>LMMSE beats linear interpolation by 1.7 to 9.7 dB</h2>
-<img class="fig" src="../../fig/s_nmse.png" alt="NMSE versus pilot SNR on test run 0057 for 16, 8 and 4 of 64 pilots.">
-<p class="note">Each halving of pilots costs LMMSE <b>2.3–2.7 dB</b>. Cubic spline is <b>0.8–1.5 dB worse</b> than linear interpolation at every SNR because it amplifies pilot noise on a smooth channel.</p>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>7 / 11</p></div>
-<aside>[Speaker 3 — ~45s] Here is our first result on the held-out test run 0057. LMMSE outperforms linear interpolation by 9.7 dB at 0 dB with 16 pilots, down to 1.7 dB at 30 dB with 4 pilots. Because LMMSE averages noise across all pilots rather than just two neighbors, halving the pilot density costs about 2.5 dB. Interestingly, cubic spline is consistently 0.8 to 1.5 dB worse than linear interpolation—the channel is so smooth that spline oscillation only amplifies noise. Notice the dashed MLP curve sits almost on top of LMMSE; let's zoom into their difference.</aside>
+
+<div class="foot"><span class="who">Speaker 3 · Neural Models, 64-sc &amp; Mismatch</span><span>Group 12 · MCE 5901</span><span>7 / 11</span></div>
+<aside>[Speaker 3 — ~45s] First, on the held-out test run 0057, classical baselines separate cleanly. LMMSE beats linear interpolation by almost 10 dB at 0 dB with 16 pilots, and still by 1.7 dB at 30 dB with just 4 pilots, because it denoises across all pilots jointly rather than just two neighbors. Halving the pilots costs LMMSE a clean 2.5 dB. One counterintuitive finding: natural cubic spline is consistently 0.8 to 1.5 dB worse than simple linear interpolation at every SNR—the channel is already so smooth that higher-order spline weights just amplify noise. Notice the dashed orange MLP line sits right on top of LMMSE—so let's zoom in.</aside>
 </section>

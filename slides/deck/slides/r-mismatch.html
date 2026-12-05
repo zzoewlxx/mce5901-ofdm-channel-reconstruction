@@ -1,11 +1,22 @@
 <section id="r-mismatch" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 3 · RESULT 3 · TEST RUN 0057 (16 PILOTS)</p>
-  <span class="speaker-badge">Speaker 3 · Neural Models &amp; 64-sc</span>
+<p class="kicker">08 · Test Run 0057 · The Robustness Pivot (16 Pilots)</p>
+<h2>When SNR is unknown, LMMSE falls off a cliff — a blind MLP holds steady</h2>
+
+<div style="margin-top:20px;">
+  <img class="seamless-img" style="max-height:485px;" src="../../fig/s_mismatch.png" alt="Left: asymmetric NMSE loss vs assumed minus true SNR; Right: fixed 20 dB LMMSE vs blind MLP.">
 </div>
-<h2>A wrong SNR hurts LMMSE; a blind MLP needs none</h2>
-<img class="figlow" src="../../fig/s_mismatch.png" alt="Left: NMSE loss vs SNR offset; Right: fixed 20 dB design vs blind MLP.">
-<p class="note">Mismatch is asymmetric: assuming SNR <b>10 dB too low</b> costs LMMSE <b>2.1–2.4 dB</b> (up to 16.8–20.0 dB at −30 dB offset); 10 dB too high costs only <b>0.7 dB</b>. The blind MLP stays within <b>0.29 dB</b> of ideal LMMSE up to 20 dB.</p>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>9 / 11</p></div>
-<aside>[Speaker 3 — ~55s] LMMSE requires knowing the noise variance. What happens when the assumed SNR is wrong? On the left, the penalty is strongly asymmetric: underestimating SNR by 10 dB makes LMMSE over-smooth the channel and lose 2.1 to 2.4 dB—up to 20 dB at the extreme—whereas overestimating by 10 dB only loses 0.7 dB. On the right, an LMMSE fixed for 20 dB loses 2.3 dB at 0 dB true SNR. In contrast, our blind MLP takes no SNR input yet stays within 0.29 dB of ideal matched LMMSE up to 20 dB across all three pilot densities. So on a narrow block, the MLP's real advantage is robustness, not accuracy. I now pass to Speaker 4 for the joint antenna-frequency extension and conclusions.</aside>
+
+<div class="contrast-2col">
+  <div class="c-col">
+    <h3>Where LMMSE breaks: asymmetric under-estimation cliff</h3>
+    <p>Assuming SNR <b>10 dB too low</b> over-smooths true signal and costs <b>2.1–2.4 dB</b> (up to <b>16.8–20.0 dB</b> at −30 dB offset); assuming 10 dB too high costs only <b>0.7 dB</b>. A fixed 20 dB LMMSE loses <b>2.3 dB</b> at 0 dB.</p>
+  </div>
+  <div class="c-col good">
+    <h3>Where the blind MLP shines: implicit noise adaptation</h3>
+    <p>Trained across 0–30 dB with <b>no SNR input</b>, the blind MLP infers noise from energy outside the 2 signal modes — staying within <b>0.29 dB</b> of ideal matched LMMSE up to 20 dB across all three pilot densities.</p>
+  </div>
+</div>
+
+<div class="foot"><span class="who">Speaker 3 · Neural Models, 64-sc &amp; Mismatch</span><span>Group 12 · MCE 5901</span><span>9 / 11</span></div>
+<aside>[Speaker 3 — ~55s] LMMSE needs to know the true noise variance. Look at the left plot when the receiver's SNR estimate is wrong: the penalty is starkly asymmetric. Underestimating SNR makes LMMSE over-smooth the real channel—losing 2.1 to 2.4 dB at a 10 dB error, and up to 20 dB at the extreme—whereas overestimating by 10 dB only costs 0.7 dB. On the right, if you hard-code LMMSE for 20 dB, it loses 2.3 dB at low SNR. Now look at the dark curve: our blind MLP never sees the SNR at all, yet because noise spills outside those two dominant signal modes, it implicitly reads the noise level and stays within 0.29 dB of ideal LMMSE all the way up to 20 dB! So on a narrow block, learning earns its keep through robustness, not peak accuracy. Now Speaker 4 will show what happens when we open up the 32-antenna spatial dimension.</aside>
 </section>

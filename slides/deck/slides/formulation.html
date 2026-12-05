@@ -1,31 +1,51 @@
 <section id="formulation" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 2 · MATHEMATICAL FORMULATION</p>
-  <span class="speaker-badge">Speaker 2 · Formulation &amp; Protocol</span>
-</div>
-<h2>Signal model, LMMSE (ridge regression), and GMM</h2>
-<div class="grid2">
-  <div class="eq-card">
-    <h3>1. Pilot Observation Model</h3>
-    <div class="eq-box"><span class="vec">y</span> = <span class="vec">h</span><sub>𝒫</sub> + <span class="vec">n</span>, &nbsp;&nbsp; <span class="vec">n</span> ~ 𝒞𝒩(<b>0</b>, σ<sup>2</sup><span class="mat">I</span><sub>n<sub>p</sub></sub>)</div>
-    <p class="eq-desc">Channel <span class="vec">h</span> ∈ ℂ<sup>N</sup> (N = 64 or 512), pilots on 𝒫 (|𝒫| = n<sub>p</sub>), withheld targets on ℳ. One global training scale <i>c</i> normalizes average entry power to 1, so SNR = 1/σ<sup>2</sup>.</p>
+<p class="kicker">03 · Mathematical Formulation &amp; Geometric Intuition</p>
+<h2>Global linear ridge regression vs. local nonlinear mixtures</h2>
+
+<div class="math-top">
+  <div>
+    <p class="math-label">Pilot Observation Model (1 Global Training Scale c)</p>
+    <div class="eq-inline"><span class="v">y</span> = <span class="v">h</span><sub>𝒫</sub> + <span class="v">n</span>, &nbsp;&nbsp; <span class="v">n</span> ~ 𝒞𝒩(<b>0</b>, σ<sup>2</sup><span class="m">I</span><sub>n<sub>p</sub></sub>)</div>
+    <p style="font-size:21px; color:#5A6577;">Channel <span style="font-style:italic"><b>h</b></span> ∈ ℂ<sup>N</sup> (N = 64 or 512), pilots on 𝒫, withheld targets on ℳ, pilot SNR = 1/σ<sup>2</sup>.</p>
   </div>
-  <div class="eq-card">
-    <h3>2. Evaluation Metric (Withheld Only)</h3>
-    <div class="eq-box">NMSE = 10 log<sub>10</sub> ( ∑<sub>i∈ℰ</sub> ‖<span class="vec">ĥ</span><sub>ℳ,i</sub> − <span class="vec">h</span><sub>ℳ,i</sub>‖<sup>2</sup> / ∑<sub>i∈ℰ</sub> ‖<span class="vec">h</span><sub>ℳ,i</sub>‖<sup>2</sup> )</div>
-    <p class="eq-desc">Computed strictly on the <b>unobserved subcarriers ℳ</b> across the evaluation set ℰ, reported in dB (lower is better).</p>
-  </div>
-  <div class="eq-card">
-    <h3>3. Covariance-Based LMMSE (≡ Ridge Regression)</h3>
-    <div class="eq-box"><span class="vec">ĥ</span> = <span class="vec">μ</span> + <span class="mat">C</span><sub>:,𝒫</sub> (<span class="mat">C</span><sub>𝒫𝒫</sub> + (σ<sup>2</sup> + ρp̄)<span class="mat">I</span>)<sup>−1</sup> (<span class="vec">y</span> − <span class="vec">μ</span><sub>𝒫</sub>)</div>
-    <p class="eq-desc">Sample mean <span class="vec">μ</span> &amp; covariance <span class="mat">C</span> from training runs; ρ ≥ 0 is validation-tuned diagonal loading. Equivalently, <b>ridge regression</b> from clean pilots to <span class="vec">h</span> with penalty |𝒯|σ<sup>2</sup>‖<span class="mat">W</span>‖<sub>F</sub><sup>2</sup>.</p>
-  </div>
-  <div class="eq-card">
-    <h3>4. Nonlinear GMM Conditional Mean (Turan, 2022)</h3>
-    <div class="eq-box"><span class="vec">ĥ</span> = ∑<sub>k=1</sub><sup>K</sup> p(k | <span class="vec">y</span>) <span class="mat">C</span><sub>k,:𝒫</sub> (<span class="mat">C</span><sub>k,𝒫𝒫</sub> + σ<sup>2</sup><span class="mat">I</span>)<sup>−1</sup> <span class="vec">y</span></div>
-    <p class="eq-desc">With mixture prior ∑ π<sub>k</sub> 𝒞𝒩(<b>0</b>, <span class="mat">C</span><sub>k</sub>), responsibilities p(k | <span class="vec">y</span>) adaptively blend K local LMMSE filters. Beats global LMMSE when <span class="vec">h</span> is <b>non-Gaussian</b>.</p>
+  <div>
+    <p class="math-label">Evaluation Metric (Withheld Subcarriers Only)</p>
+    <div class="eq-inline">NMSE = 10 log<sub>10</sub> ( ∑<sub>i∈ℰ</sub> ‖<span class="v">ĥ</span><sub>ℳ,i</sub> − <span class="v">h</span><sub>ℳ,i</sub>‖<sup>2</sup> / ∑<sub>i∈ℰ</sub> ‖<span class="v">h</span><sub>ℳ,i</sub>‖<sup>2</sup> )</div>
+    <p style="font-size:21px; color:#5A6577;">Scored strictly on unobserved entries ℳ across all evaluated vectors in dB.</p>
   </div>
 </div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>4 / 11</p></div>
-<aside>[Speaker 2 — ~55s] Thank you. I was responsible for the mathematical formulation, LMMSE baseline, and the leakage-free evaluation protocol. Top left is our signal model: noisy least-squares pilot observations y = h_P + n, scaled by one global constant from training data. Top right is NMSE, measured only on the withheld subcarriers. Bottom left is our classical reference, LMMSE, fitted on training mean and covariance with small diagonal loading rho; mathematically, on centered training channels, this is identical to ridge regression. Bottom right is the nonlinear GMM estimator from Turan 2022: a posterior-weighted mixture of K local LMMSE filters that can outperform global LMMSE whenever the true channel distribution departs from a single Gaussian.</aside>
+
+<div class="math-bottom">
+  <div class="math-col">
+    <h3>LMMSE ≡ Ridge Regression (One Global Ellipse)</h3>
+    <div class="eq-inline" style="font-size:29px; margin-top:12px;"><span class="v">ĥ</span> = <span class="v">μ</span> + <span class="m">C</span><sub>:,𝒫</sub> (<span class="m">C</span><sub>𝒫𝒫</sub> + (σ<sup>2</sup> + ρp̄)<span class="m">I</span>)<sup>−1</sup> (<span class="v">y</span> − <span class="v">μ</span><sub>𝒫</sub>)</div>
+    <div class="math-geom">
+      <svg width="210" height="150" viewBox="0 0 210 150" style="flex-shrink:0;">
+        <path d="M25 118 Q 105 18, 185 112" stroke="#94A3B8" stroke-width="5" stroke-dasharray="6 5" fill="none"/>
+        <ellipse cx="105" cy="86" rx="88" ry="44" fill="rgba(10,122,90,0.12)" stroke="#0A7A5A" stroke-width="2.5"/>
+        <circle cx="105" cy="86" r="4" fill="#0A7A5A"/>
+        <text x="105" y="144" text-anchor="middle" font-size="13" fill="#0A7A5A" font-weight="600">Single global covariance C</text>
+      </svg>
+      <p>Minimizes ∑‖<b>h̃</b><sub>i</sub> − <b>W</b><b>h̃</b><sub>𝒫,i</sub>‖<sup>2</sup> + |𝒯|σ<sup>2</sup>‖<b>W</b>‖<sub>F</sub><sup>2</sup> — exact <b>ridge regression</b> with noise power σ<sup>2</sup> as the L<sub>2</sub> penalty (ρ adds tuning shrinkage). Optimal when <b>h</b> lives in a linear Gaussian subspace.</p>
+    </div>
+  </div>
+
+  <div class="math-col gmm">
+    <h3>GMM Conditional Mean (Turan, 2022 · Local Ellipses)</h3>
+    <div class="eq-inline" style="font-size:29px; margin-top:12px;"><span class="v">ĥ</span> = ∑<sub>k=1</sub><sup>K</sup> p(k | <span class="v">y</span>) <span class="m">C</span><sub>k,:𝒫</sub> (<span class="m">C</span><sub>k,𝒫𝒫</sub> + σ<sup>2</sup><span class="m">I</span>)<sup>−1</sup> <span class="v">y</span></div>
+    <div class="math-geom">
+      <svg width="210" height="150" viewBox="0 0 210 150" style="flex-shrink:0;">
+        <path d="M25 118 Q 105 18, 185 112" stroke="#94A3B8" stroke-width="4" stroke-dasharray="6 5" fill="none"/>
+        <ellipse cx="48" cy="96" rx="30" ry="13" transform="rotate(-48 48 96)" fill="rgba(217,78,40,0.16)" stroke="#D94E28" stroke-width="2.2"/>
+        <ellipse cx="105" cy="66" rx="34" ry="13" fill="rgba(217,78,40,0.16)" stroke="#D94E28" stroke-width="2.2"/>
+        <ellipse cx="162" cy="94" rx="30" ry="13" transform="rotate(44 162 94)" fill="rgba(217,78,40,0.16)" stroke="#D94E28" stroke-width="2.2"/>
+        <text x="105" y="144" text-anchor="middle" font-size="13" fill="#D94E28" font-weight="600">K local covariances Ck</text>
+      </svg>
+      <p>Posterior weights <b>p(k | y)</b> adaptively select local LMMSE filters along a <b>curved non-Gaussian manifold</b>. For K = 1 it reduces to LMMSE; MLPs approximate 𝔼[<b>h</b><sub>ℳ</sub> | <b>y</b>] directly via MSE.</p>
+    </div>
+  </div>
+</div>
+
+<div class="foot"><span class="who">Speaker 2 · Formulation &amp; Fair Protocol</span><span>Group 12 · MCE 5901</span><span>4 / 11</span></div>
+<aside>[Speaker 2 — ~55s, link to the geometry!] Thanks. I led the mathematical formulation, baselines, and evaluation protocol. At the top is our clean signal model: noisy least-squares pilots y = h_P + n under one global training scale, evaluated by NMSE strictly on the withheld subcarriers. Now look at the geometric contrast at the bottom—this is the heart of the talk. On the left, covariance LMMSE is literally the ridge regression we studied in class, with noise variance sigma-squared acting as the regularization weight; geometrically, it wraps the whole dataset in one single Gaussian ellipse. On the right, the GMM estimator wraps a curved channel manifold in K tight local ellipses and blends local LMMSE filters using posterior weights p(k|y). So the whole empirical question boils down to geometry: is the real channel flat like a single ellipse, or curved?</aside>
 </section>

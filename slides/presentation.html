@@ -6,260 +6,539 @@
 <title>OFDM Channel Reconstruction from Sparse Noisy Pilots — Group 12 talk</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
+
 body {
-  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-  color: #16233B;
-  --ink: #16233B;
-  --soft: #4A5568;
+  font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #141D2E;
+  --ink: #141D2E;
+  --muted: #5A6577;
   --paper: #FAF9F5;
-  --paper2: #F0EEE6;
-  --accent: #0A7A5A;
-  --mint: #6FD3B2;
-  --line: #D8D5CA;
+  --navy: #111A2C;
+  --emerald: #0A7A5A;
+  --mint: #5EEAD4;
+  --coral: #D94E28;
+  --rule: #D6D3C8;
 }
+
 section {
   width: 1920px;
   height: 1080px;
-  padding: 96px 112px 116px;
+  padding: 78px 104px 96px;
   background: #FAF9F5;
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: hidden;
 }
-h1, h2, h3 { font-family: 'Space Grotesk', 'Segoe UI', Arial, sans-serif; color: #16233B; }
-h1 { font-size: 92px; font-weight: 600; line-height: 1.08; letter-spacing: -2px; }
-h2 { font-size: 56px; font-weight: 600; line-height: 1.12; letter-spacing: -1px; }
-h3 { font-size: 32px; font-weight: 600; line-height: 1.22; }
-p { font-size: 28px; line-height: 1.4; }
 
-.toprow {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+h1, h2, h3 {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  color: #141D2E;
 }
-.eyebrow {
-  font-size: 22px;
-  font-weight: 600;
+
+h1 { font-size: 86px; font-weight: 700; line-height: 1.06; letter-spacing: -2.2px; }
+h2 { font-size: 50px; font-weight: 700; line-height: 1.14; letter-spacing: -1.2px; }
+h3 { font-size: 28px; font-weight: 600; line-height: 1.25; }
+p  { font-size: 25px; line-height: 1.42; color: #2D3748; }
+
+.kicker {
+  font-size: 19px;
+  font-weight: 700;
   letter-spacing: 3px;
-  color: #0A7A5A;
   text-transform: uppercase;
-}
-.speaker-badge {
-  font-size: 20px;
-  font-weight: 600;
   color: #0A7A5A;
-  background: rgba(10, 122, 90, 0.10);
-  border: 1.5px solid rgba(10, 122, 90, 0.30);
-  border-radius: 999px;
-  padding: 8px 20px;
-  letter-spacing: 0.3px;
-}
-.dark .speaker-badge {
-  color: #6FD3B2;
-  background: rgba(111, 211, 178, 0.14);
-  border-color: rgba(111, 211, 178, 0.35);
+  margin-bottom: 12px;
 }
 
-.lead { font-size: 34px; line-height: 1.35; color: #16233B; margin-top: 28px; }
-.soft { color: #4A5568; }
-.note { font-size: 27px; line-height: 1.4; color: #16233B; margin-top: 20px; }
-.note b { color: #0A7A5A; }
-.small { font-size: 24px; line-height: 1.4; }
+.subhead {
+  font-size: 26px;
+  line-height: 1.38;
+  color: #5A6577;
+  margin-top: 10px;
+  max-width: 1380px;
+}
 
-/* footer row */
+/* Minimal editorial footer */
 .foot {
   position: absolute;
-  left: 112px;
-  bottom: 44px;
-  width: 1696px;
+  left: 104px;
+  right: 104px;
+  bottom: 36px;
   display: flex;
-  flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  border-top: 1.5px solid #E4E1D7;
-  padding-top: 14px;
+  border-top: 1px solid #DBD8CD;
+  padding-top: 12px;
 }
-.foot p { font-size: 22px; color: #4A5568; }
+.foot span {
+  font-size: 19px;
+  color: #6B7280;
+  letter-spacing: 0.2px;
+}
+.foot .who { font-weight: 600; color: #374151; }
 
-/* cover and statement slides */
-.dark { background: #16233B; }
-.dark h1, .dark h2, .dark h3 { color: #FAF9F5; }
-.dark p { color: #C9D3E0; }
-.dark .eyebrow { color: #6FD3B2; }
+/* Dark editorial slides (Slide 1 & Slide 11) */
+.dark {
+  background: #111A2C;
+  color: #F8FAFC;
+}
+.dark h1, .dark h2, .dark h3 { color: #F8FAFC; }
+.dark p { color: #CBD5E1; }
+.dark .kicker { color: #5EEAD4; }
 .dark .foot { border-top-color: rgba(255, 255, 255, 0.14); }
-.dark .foot p { color: #9FB0C6; }
-.cover-sub { font-size: 38px; line-height: 1.32; color: #C9D3E0; margin-top: 32px; max-width: 1400px; }
-.cover-names { font-size: 28px; color: #FAF9F5; margin-top: 28px; }
-.rule { width: 150px; height: 8px; background: #6FD3B2; margin-top: 36px; border-radius: 4px; }
+.dark .foot span { color: #94A3B8; }
+.dark .foot .who { color: #E2E8F0; }
 
-/* cover 4-part roadmap */
-.roadmap {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  margin-top: auto;
-  padding-top: 32px;
-}
-.road-pill {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1.5px solid rgba(111, 211, 178, 0.25);
-  border-radius: 14px;
-  padding: 20px 22px;
-}
-.road-pill .rtag { font-size: 19px; font-weight: 600; color: #6FD3B2; letter-spacing: 1px; margin-bottom: 6px; }
-.road-pill .rdesc { font-size: 22px; line-height: 1.3; color: #FAF9F5; }
-
-/* cards */
-.cards { display: flex; flex-direction: row; gap: 28px; margin-top: 32px; }
-.card {
-  flex: 1;
-  background: #F0EEE6;
-  border-radius: 16px;
-  padding: 28px 30px 30px;
+/* Cover slide */
+.cover-wrap {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  height: 100%;
 }
-.card .ctext { font-size: 27px; line-height: 1.38; color: #4A5568; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 28px; margin-top: 32px; }
-.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px 28px; margin-top: 28px; }
+.cover-bar {
+  width: 96px;
+  height: 6px;
+  background: #5EEAD4;
+  margin: 34px 0 30px;
+}
+.cover-hook {
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #CBD5E1;
+  max-width: 1180px;
+}
+.cover-authors {
+  margin-top: auto;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.author-list {
+  font-size: 25px;
+  color: #F1F5F9;
+  line-height: 1.5;
+}
+.author-list span { color: #94A3B8; font-size: 21px; }
+.cover-meta {
+  text-align: right;
+  font-size: 21px;
+  color: #94A3B8;
+  line-height: 1.45;
+}
+.cover-bg-svg {
+  position: absolute;
+  right: -20px;
+  bottom: 90px;
+  width: 1020px;
+  height: 420px;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 1;
+}
 
-/* literature strip */
-.lit-box {
+/* Editorial split layouts */
+.split-58 {
+  display: grid;
+  grid-template-columns: 1.38fr 1fr;
+  gap: 56px;
   margin-top: 28px;
-  background: #FFFFFF;
-  border: 1.5px solid #D8D5CA;
-  border-left: 8px solid #0A7A5A;
-  border-radius: 14px;
-  padding: 24px 28px;
+  flex: 1;
+  align-items: center;
 }
-.lit-title {
-  font-family: 'Space Grotesk', 'Segoe UI', Arial, sans-serif;
-  font-size: 24px;
-  font-weight: 600;
-  color: #0A7A5A;
-  letter-spacing: 1px;
+.split-55 {
+  display: grid;
+  grid-template-columns: 1.24fr 1fr;
+  gap: 54px;
+  margin-top: 26px;
+  flex: 1;
+  align-items: center;
+}
+.split-stat-chart {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  gap: 52px;
+  margin-top: 28px;
+  flex: 1;
+  align-items: center;
+}
+.split-dual-fig {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 36px;
+  margin-top: 20px;
+  align-items: center;
+}
+
+.seamless-img {
+  width: 100%;
+  height: auto;
+  max-height: 700px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Vertical SOTA timeline (Slide 2) */
+.timeline {
+  position: relative;
+  padding-left: 34px;
+  border-left: 3px solid #D6D3C8;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.t-node { position: relative; }
+.t-node::before {
+  content: "";
+  position: absolute;
+  left: -44px;
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #FAF9F5;
+  border: 3.5px solid #0A7A5A;
+}
+.t-node.gap::before {
+  background: #D94E28;
+  border-color: #D94E28;
+}
+.t-era {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
-  margin-bottom: 14px;
+  color: #0A7A5A;
+  margin-bottom: 4px;
 }
-.lit-grid {
+.t-node.gap .t-era { color: #D94E28; }
+.t-node p { font-size: 23px; line-height: 1.4; color: #334155; }
+.t-node b { color: #141D2E; }
+
+/* Stat triplets & rails (Slide 3, 7, 8) */
+.kpi-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1.5px solid #D6D3C8;
+  margin-bottom: 24px;
 }
-.lit-item h4 { font-size: 24px; font-weight: 600; color: #16233B; margin-bottom: 6px; }
-.lit-item p { font-size: 22px; line-height: 1.35; color: #4A5568; }
-.lit-item b { color: #16233B; }
+.kpi .val {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-size: 52px;
+  font-weight: 700;
+  color: #141D2E;
+  line-height: 1.05;
+}
+.kpi .val.em { color: #0A7A5A; }
+.kpi .val.co { color: #D94E28; }
+.kpi .lbl { font-size: 20px; color: #5A6577; margin-top: 4px; line-height: 1.3; }
 
-/* math formula cards */
-.eq-card {
-  background: #F0EEE6;
-  border-radius: 16px;
-  padding: 26px 30px;
+.stat-rail {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 28px;
+  border-right: 1.5px solid #D6D3C8;
+  padding-right: 40px;
 }
-.eq-box {
-  background: #FFFFFF;
-  border: 1.5px solid #D8D5CA;
-  border-radius: 12px;
-  padding: 16px 22px;
+.rail-item { padding-bottom: 24px; border-bottom: 1px solid #E4E1D6; }
+.rail-item:last-child { border-bottom: none; padding-bottom: 0; }
+.rail-big {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #0A7A5A;
+  white-space: nowrap;
+}
+.rail-big.co { color: #D94E28; }
+.rail-big.ink { color: #141D2E; }
+.rail-desc { font-size: 22px; line-height: 1.38; color: #475569; margin-top: 8px; }
+
+/* Minimal booktabs table */
+table.booktabs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 22px;
+}
+table.booktabs th {
+  border-top: 2.5px solid #141D2E;
+  border-bottom: 1.5px solid #141D2E;
+  padding: 11px 8px;
+  font-weight: 700;
+  color: #141D2E;
+}
+table.booktabs td {
+  padding: 11px 8px;
+  border-bottom: 1px solid #E4E1D6;
+  color: #334155;
+}
+table.booktabs tr:last-child td {
+  border-bottom: 2.5px solid #141D2E;
+}
+table.booktabs tr.hi td {
+  font-weight: 700;
+  color: #0A7A5A;
+}
+
+/* Mathematical formulation board (Slide 4) */
+.math-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  padding: 20px 0 24px;
+  border-top: 1.5px solid #D6D3C8;
+  border-bottom: 1.5px solid #D6D3C8;
+  margin-top: 22px;
+}
+.math-label {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #5A6577;
+  margin-bottom: 8px;
+}
+.eq-inline {
   font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
-  font-size: 32px;
-  line-height: 1.35;
-  color: #16233B;
-  text-align: center;
+  font-size: 33px;
+  color: #141D2E;
+  line-height: 1.3;
+  margin: 6px 0 10px;
 }
-.eq-box sub, .eq-box sup { font-size: 65%; }
-.eq-box .vec { font-weight: 700; font-style: italic; }
-.eq-box .mat { font-weight: 700; font-style: normal; }
-.eq-desc { font-size: 24px; line-height: 1.38; color: #4A5568; }
-.eq-desc b { color: #0A7A5A; }
+.eq-inline sub, .eq-inline sup { font-size: 64%; }
+.eq-inline .v { font-weight: 700; font-style: italic; }
+.eq-inline .m { font-weight: 700; font-style: normal; }
 
-/* two columns */
-.cols { display: flex; flex-direction: row; gap: 52px; margin-top: 32px; }
-.col { flex: 1; display: flex; flex-direction: column; gap: 16px; }
-.col .item {
-  font-size: 27px;
-  line-height: 1.36;
-  color: #16233B;
-  padding-left: 20px;
-  border-left: 6px solid #D8D5CA;
+.math-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  margin-top: 26px;
+  flex: 1;
 }
-.col .item b { color: #0A7A5A; }
-.col .key { border-left: 6px solid #0A7A5A; }
-
-/* compact info strip */
-.strip {
-  margin-top: 24px;
-  background: #F0EEE6;
-  border-radius: 14px;
-  padding: 18px 26px;
+.math-col {
   display: flex;
-  flex-direction: row;
-  gap: 32px;
+  flex-direction: column;
+  border-top: 4px solid #0A7A5A;
+  padding-top: 18px;
+}
+.math-col.gmm { border-top-color: #D94E28; }
+.math-geom {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 14px;
+}
+.math-geom p { font-size: 22px; line-height: 1.42; color: #475569; }
+.math-geom b { color: #141D2E; }
+
+/* Leakage mirage dark callout band (Slide 5) */
+.mirage-band {
+  background: #111A2C;
+  color: #F8FAFC;
+  border-radius: 10px;
+  padding: 28px 36px;
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 36px;
   align-items: center;
 }
-.strip-item { flex: 1; font-size: 22px; line-height: 1.35; color: #4A5568; }
-.strip-item b { color: #16233B; }
-
-/* table */
-table { width: 100%; font-size: 24px; color: #16233B; border-collapse: collapse; }
-th { border-bottom: 2px solid #C8C4B6; padding: 10px 8px; font-weight: 600; color: #16233B; }
-td { border-bottom: 1px solid #E2DFD5; padding: 10px 8px; }
-tr:last-child td { border-bottom: none; }
-.tablewrap { background: #F0EEE6; border-radius: 16px; padding: 20px 26px; }
-
-/* cost table strip on slide 10 */
-.cost-strip {
-  margin-top: 16px;
-  background: #F0EEE6;
-  border-radius: 14px;
-  padding: 14px 24px;
-}
-.cost-strip table { font-size: 21px; }
-.cost-strip th, .cost-strip td { padding: 6px 10px; }
-
-/* figures */
-.fig { width: 1480px; height: 530px; object-fit: contain; align-self: center; margin-top: 20px; }
-.fig-mid { width: 1440px; height: 430px; object-fit: contain; align-self: center; margin-top: 14px; }
-.figlow { width: 1560px; height: 470px; object-fit: contain; align-self: center; margin-top: 28px; }
-
-/* takeaways & contributions */
-.take { display: flex; flex-direction: column; gap: 20px; margin-top: 28px; }
-.takerow { display: flex; flex-direction: row; gap: 26px; align-items: flex-start; }
-.takerow .tnum {
-  font-family: 'Space Grotesk', 'Segoe UI', Arial, sans-serif;
-  font-size: 48px;
-  font-weight: 600;
-  color: #6FD3B2;
+.mirage-num {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-size: 62px;
+  font-weight: 700;
+  color: #F87171;
   line-height: 1;
-  width: 56px;
-  flex-shrink: 0;
 }
-.takerow .ttext { font-size: 29px; line-height: 1.35; color: #FAF9F5; flex: 1; }
-.takerow .ttext b { color: #6FD3B2; }
+.mirage-sub { font-size: 19px; color: #FCA5A5; margin-top: 6px; font-weight: 600; }
+.mirage-text h3 { color: #F8FAFC; font-size: 29px; margin-bottom: 8px; }
+.mirage-text p { color: #CBD5E1; font-size: 23px; line-height: 1.4; }
+.mirage-text b { color: #5EEAD4; }
 
-.contrib-grid {
+.pipeline-wrap {
+  margin-top: 34px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pipe-notes {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-top: 28px;
+  gap: 26px;
+  margin-top: 22px;
 }
-.contrib-card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1.5px solid rgba(111, 211, 178, 0.25);
-  border-radius: 12px;
-  padding: 16px 18px;
+.pipe-note {
+  border-top: 2px solid #D6D3C8;
+  padding-top: 12px;
 }
-.contrib-card .cname { font-size: 21px; font-weight: 600; color: #6FD3B2; margin-bottom: 6px; }
-.contrib-card .cdesc { font-size: 20px; line-height: 1.32; color: #D7E0EC; }
+.pipe-note h4 { font-size: 22px; font-weight: 700; color: #141D2E; margin-bottom: 4px; }
+.pipe-note p { font-size: 20px; line-height: 1.38; color: #5A6577; }
 
-/* speaker notes hidden on slides */
+/* Slide 6 right column method blocks */
+.track-block {
+  padding: 18px 0;
+  border-top: 3px solid #0A7A5A;
+}
+.track-block.joint { border-top-color: #D94E28; margin-top: 14px; }
+.track-block h3 { font-size: 26px; margin-bottom: 10px; }
+.track-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.track-list li {
+  font-size: 22px;
+  line-height: 1.38;
+  color: #334155;
+  padding-left: 18px;
+  position: relative;
+}
+.track-list li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: #0A7A5A;
+  font-weight: 700;
+}
+.track-block.joint .track-list li::before { color: #D94E28; }
+.design-footnote {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #D6D3C8;
+  font-size: 20px;
+  line-height: 1.42;
+  color: #5A6577;
+}
+.design-footnote b { color: #141D2E; }
+
+/* Slide 8 hero banner + full chart */
+.hero-banner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1.5px solid #D6D3C8;
+  padding-bottom: 18px;
+  margin-top: 14px;
+}
+.hero-zero {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+}
+.hero-zero .big {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-size: 86px;
+  font-weight: 700;
+  line-height: 0.95;
+  color: #D94E28;
+}
+.hero-zero .cap { font-size: 26px; font-weight: 600; color: #141D2E; max-width: 520px; line-height: 1.25; }
+.mini-stats {
+  display: flex;
+  gap: 40px;
+}
+.mini-stat .mv {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: #141D2E;
+}
+.mini-stat .ml { font-size: 19px; color: #5A6577; }
+
+/* Slide 9 red-vs-emerald contrast */
+.contrast-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  margin-top: 22px;
+}
+.c-col {
+  border-top: 4px solid #D94E28;
+  padding-top: 16px;
+}
+.c-col.good { border-top-color: #0A7A5A; }
+.c-col h3 { font-size: 26px; margin-bottom: 8px; color: #D94E28; }
+.c-col.good h3 { color: #0A7A5A; }
+.c-col p { font-size: 23px; line-height: 1.42; color: #334155; }
+.c-col b { color: #141D2E; }
+
+/* Slide 10 bottom hairline bar */
+.bottom-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1.5px solid #D6D3C8;
+}
+.bm .bmv {
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: #141D2E;
+}
+.bm .bmv.em { color: #0A7A5A; }
+.bm .bmv.co { color: #D94E28; }
+.bm .bml { font-size: 19px; line-height: 1.35; color: #5A6577; margin-top: 4px; }
+
+/* Slide 11 dark playbook table + team strip */
+table.playbook {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 26px;
+}
+table.playbook th {
+  text-align: left;
+  font-size: 18px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #5EEAD4;
+  border-bottom: 2px solid rgba(94, 234, 212, 0.4);
+  padding: 12px 14px;
+}
+table.playbook td {
+  font-size: 24px;
+  line-height: 1.38;
+  color: #E2E8F0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 20px 14px;
+  vertical-align: top;
+}
+table.playbook td.rec { font-weight: 700; color: #5EEAD4; }
+table.playbook td.cond { font-weight: 600; color: #FFFFFF; }
+
+.team-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+  margin-top: 34px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.t-member {
+  border-left: 2px solid rgba(94, 234, 212, 0.45);
+  padding-left: 16px;
+}
+.t-member .tn { font-size: 20px; font-weight: 700; color: #F8FAFC; margin-bottom: 4px; }
+.t-member .td { font-size: 18px; line-height: 1.36; color: #94A3B8; }
+
+.limits-line {
+  margin-top: 22px;
+  font-size: 20px;
+  color: #94A3B8;
+  line-height: 1.4;
+}
+.limits-line b { color: #CBD5E1; }
+
 section aside { display: none; }
 
 
@@ -350,262 +629,421 @@ section aside { display: none; }
 <body>
 <div class="deck-stage" id="stage">
 <section id="cover" class="dark" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">MCE5901 · GROUP 12 · 18 DECEMBER 2026</p>
-  <span class="speaker-badge">10 min Talk + 2 min Q&amp;A</span>
+<!-- Subtle OFDM multipath frequency-response waveform SVG backdrop -->
+<svg class="cover-bg-svg" viewBox="0 0 1020 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0 280 C 120 120, 220 360, 360 190 C 490 35, 620 330, 760 175 C 860 70, 940 240, 1020 140" stroke="#5EEAD4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M0 320 C 140 190, 260 390, 410 240 C 540 110, 670 340, 810 220 C 900 145, 960 265, 1020 200" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="10 10"/>
+  <g fill="#5EEAD4">
+    <circle cx="90" cy="215" r="7"/><circle cx="230" cy="260" r="7"/><circle cx="370" cy="182" r="7"/>
+    <circle cx="515" cy="165" r="7"/><circle cx="660" cy="245" r="7"/><circle cx="805" cy="145" r="7"/><circle cx="950" cy="185" r="7"/>
+  </g>
+</svg>
+
+<div class="cover-wrap">
+  <p class="kicker">MCE 5901 · Group 12 · 18 December 2026</p>
+  <h1>OFDM Channel Reconstruction<br>from Sparse Noisy Pilots</h1>
+  <div class="cover-bar"></div>
+  <p class="cover-hook">Many papers claim neural networks beat classical LMMSE.<br>We tested that claim on real measured indoor CSI — and found where learning fails, where it protects you, and where it truly wins.</p>
+  <div class="cover-authors">
+    <div class="author-list">
+      Zhengyang Feng <span>(225010324)</span> &nbsp;·&nbsp; Hao Xie <span>(226010063)</span><br>
+      Hengyue San <span>(226010043)</span> &nbsp;·&nbsp; Peiyu Zhong <span>(225010390)</span>
+    </div>
+    <div class="cover-meta">
+      School of Science and Engineering<br>
+      The Chinese University of Hong Kong, Shenzhen
+    </div>
+  </div>
 </div>
-<h1>OFDM Channel Reconstruction from Sparse Noisy Pilots</h1>
-<div class="rule"></div>
-<p class="cover-sub">When does a learned estimator beat LMMSE on measured CSI?</p>
-<p class="cover-names">Zhengyang Feng (225010324) · Hao Xie (226010063) · Hengyue San (226010043) · Peiyu Zhong (225010390)</p>
-<div class="roadmap">
-  <div class="road-pill"><p class="rtag">PART 1 · SPEAKER 1</p><p class="rdesc">Problem, Literature &amp; Measured Data</p></div>
-  <div class="road-pill"><p class="rtag">PART 2 · SPEAKER 2</p><p class="rdesc">Formulation &amp; Fair Protocol</p></div>
-  <div class="road-pill"><p class="rtag">PART 3 · SPEAKER 3</p><p class="rdesc">64-sc Models, Results &amp; Mismatch</p></div>
-  <div class="road-pill"><p class="rtag">PART 4 · SPEAKER 4</p><p class="rdesc">Joint GMM, Cost &amp; Takeaways</p></div>
-</div>
-<aside>[Speaker 1 — ~20s] Good morning. We are Group 12. Our project asks when a learned channel estimator truly beats classical LMMSE on real measured OFDM channels. Each of us will present the part we led: I will cover the problem, literature, and dataset; Speaker 2 will present the mathematical formulation and leakage-free protocol; Speaker 3 will present the 64-subcarrier models and SNR mismatch; and Speaker 4 will cover the joint antenna-frequency extension, cost, and conclusions.</aside>
+<aside>[Speaker 1 — ~25s, conversational] Good morning everyone, we are Group 12. If you browse recent wireless ML papers, you'll see neural networks beating classical channel estimation everywhere—often by several dB. We wanted to know: does that actually hold up on real measured channels against a properly trained LMMSE baseline? Today we'll walk you through what happened when we put that claim to a strict test on real indoor measurements—including a surprising leakage trap we caught early, a clear negative result across frequency, and a dramatic comeback across antennas.</aside>
 </section>
 
 <section id="question" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 1 · PROBLEM &amp; LITERATURE</p>
-  <span class="speaker-badge">Speaker 1 · Problem &amp; Data</span>
-</div>
-<h2>When does a learned estimator help over LMMSE?</h2>
-<div class="cards">
-  <div class="card"><h3>The task</h3><p class="ctext">A receiver observes noisy pilots on 16, 8, or 4 of 64 subcarriers and must reconstruct the remaining channel coefficients.</p></div>
-  <div class="card"><h3>Why it matters</h3><p class="ctext">Every pilot occupies a resource element that could carry data; better denoising and interpolation lower pilot overhead.</p></div>
-  <div class="card"><h3>Our research question</h3><p class="ctext">Across pilot SNR (0–30 dB), pilot density, noise-level mismatch, and spatial dimension, when does learning beat LMMSE?</p></div>
-</div>
-<div class="lit-box">
-  <p class="lit-title">State-of-the-Art Literature Landscape</p>
-  <div class="lit-grid">
-    <div class="lit-item">
-      <h4>1. Classical Estimators</h4>
-      <p><b>Coleri et al. (2002)</b> compared pilot interpolation; <b>Edfors et al. (1998)</b> derived SVD-LMMSE from frequency covariance — optimal among linear estimators.</p>
-    </div>
-    <div class="lit-item">
-      <h4>2. Deep Learning (Simulated)</h4>
-      <p><b>ChannelNet (Soltani, 2019)</b> &amp; <b>ReEsNet (Li, 2020)</b> report gains on simulated channels; <b>CeBed (Feriani, 2023)</b> shows baseline fairness matters (genie vs. practical LMMSE).</p>
-    </div>
-    <div class="lit-item">
-      <h4>3. Measured CSI (Spatial)</h4>
-      <p><b>GMM (Turan, 2022)</b> &amp; <b>VAE (Baur, 2024)</b> beat LMMSE across antennas on real data. <b>Gap:</b> does this hold across OFDM subcarriers, and jointly?</p>
+<p class="kicker">01 · The Problem &amp; Literature Tension</p>
+<h2>Real pilots are noisy — and simulated benchmarks flatter deep models</h2>
+
+<div class="split-58">
+  <div>
+    <img class="seamless-img" src="fig/s_demo_waveform.png" alt="Real DICHASUS snapshot with 8 noisy pilots showing linear interpolation tracking noise while LMMSE recovers the smooth channel.">
+  </div>
+  <div>
+    <div class="timeline">
+      <div class="t-node">
+        <p class="t-era">1998 – 2002 · Classical Foundations</p>
+        <p><b>Coleri et al. (2002)</b> benchmarked pilot interpolation; <b>Edfors et al. (1998)</b> introduced covariance LMMSE — provably optimal among linear estimators.</p>
+      </div>
+      <div class="t-node">
+        <p class="t-era">2019 – 2023 · Simulated Deep Learning</p>
+        <p><b>ChannelNet (2019)</b> &amp; <b>ReEsNet (2020)</b> report large gains on synthetic channels. <b>CeBed (Feriani, 2023)</b> revealed how baseline choices (e.g., genie LMMSE) distort comparisons.</p>
+      </div>
+      <div class="t-node">
+        <p class="t-era">2022 – 2024 · Real-World Spatial CSI</p>
+        <p><b>GMM (Turan, 2022)</b> &amp; <b>VAE (Baur, 2024)</b> beat LMMSE on measured <i>multi-antenna</i> arrays.</p>
+      </div>
+      <div class="t-node gap">
+        <p class="t-era">Our Question</p>
+        <p>On real measured OFDM CSI, <b>under what exact conditions</b> (SNR, pilot density, noise mismatch, or antenna dimension) does a learned estimator beat LMMSE?</p>
+      </div>
     </div>
   </div>
 </div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>2 / 11</p></div>
-<aside>[Speaker 1 — ~55s] In pilot-based OFDM, the receiver estimates the channel at sparse pilots and infers the rest. Classical receivers use interpolation (Coleri 2002) or covariance-based LMMSE (Edfors 1998). Deep learning papers like ChannelNet and ReEsNet reported large gains, but mostly on simulated channels, and the CeBed benchmark showed that unfair or genie baselines distort comparisons. On real measured CSI, Turan (2022) and Baur (2024) showed GMM and VAE gains across antennas. We close the gap by testing both frequency-only and joint antenna-frequency reconstruction under a strict, practical protocol.</aside>
+
+<div class="foot"><span class="who">Speaker 1 · Problem, Literature &amp; Data</span><span>Group 12 · MCE 5901</span><span>2 / 11</span></div>
+<aside>[Speaker 1 — ~55s, point to the left plot first!] Look at the left plot—this is an actual measured indoor channel from our dataset. The receiver only gets those 8 noisy red crosses and has to recover the smooth black curve across all 64 subcarriers. Every pilot costs bandwidth, so better reconstruction means lower pilot overhead. Notice how linear interpolation zig-zags with the pilot noise, while LMMSE averages noise using channel covariance. On the right is why we picked this problem: classical LMMSE dates back to Edfors 1998; modern deep models like ChannelNet and ReEsNet mostly won on simulated channels, and CeBed showed baseline fairness is fragile. Recently, Turan and Baur showed GMM and VAE gains on measured spatial arrays—so we ask: does learning actually help across OFDM frequency subcarriers, or only when we bring antennas back in?</aside>
 </section>
 
 <section id="data" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 1 · DATASET &amp; PREPROCESSING</p>
-  <span class="speaker-badge">Speaker 1 · Problem &amp; Data</span>
-</div>
-<h2>Measured channels: DICHASUS dichasus-005x</h2>
-<div class="cols">
-  <div class="col">
-    <p class="item key"><b>Indoor NLOS</b> (Euchner et al., WSA 2021): a metallic barrier blocks the line of sight as a robot moves across one room</p>
-    <p class="item key"><b>32 receive antennas</b>, 1,024 OFDM subcarriers, 50 MHz bandwidth at 1.272 GHz; per-antenna timing &amp; phase offsets calibrated</p>
-    <p class="item">We extract a <b>64-subcarrier block</b> (sc 256–319, 3.1 MHz) away from DC/edges and add controlled complex Gaussian pilot noise</p>
-    <p class="item"><b>CSI screening</b> via 4th-order frequency differences (&gt; −30 dB) removes pure-noise vectors (~0.40–0.44%) missed by the dataset SNR field</p>
+<p class="kicker">02 · The Real-World Arena</p>
+<h2>DICHASUS dichasus-005x: indoor NLOS channels, split by robot run</h2>
+
+<div class="split-55">
+  <div>
+    <img class="seamless-img" src="fig/s_room_map.png" alt="Actual 2D LiDAR robot trajectories showing metallic barrier blocking line of sight, plus clean vs screened pure-noise CSI.">
   </div>
-  <div class="col">
-    <div class="tablewrap">
-      <table>
-        <tr><th style="text-align:left">Split</th><th style="text-align:left">Runs</th><th style="text-align:right">Snapshots</th><th style="text-align:right">64-sc Vectors</th><th style="text-align:right">Joint Samples</th></tr>
-        <tr><td>Training</td><td>0053–0055</td><td style="text-align:right">15,940</td><td style="text-align:right">507,853</td><td style="text-align:right">15,404</td></tr>
-        <tr><td>Validation</td><td>0056 (even / odd)</td><td style="text-align:right">5,220</td><td style="text-align:right">83,502 / 82,871</td><td style="text-align:right">2,530 / 2,488</td></tr>
-        <tr><td><b>Test (once)</b></td><td><b>0057</b></td><td style="text-align:right"><b>5,001</b></td><td style="text-align:right"><b>159,400</b></td><td style="text-align:right"><b>4,807</b></td></tr>
-      </table>
+  <div>
+    <div class="kpi-row">
+      <div class="kpi"><p class="val">32 × 64</p><p class="lbl">antennas × subcarriers<br>(3.1 MHz at 1.272 GHz)</p></div>
+      <div class="kpi"><p class="val em">26,161</p><p class="lbl">real snapshots<br>across 5 robot runs</p></div>
+      <div class="kpi"><p class="val co">0.40%</p><p class="lbl">pure-noise glitches<br>screened via Δ⁴H</p></div>
     </div>
-    <p class="note small soft">Split strictly by robot run so adjacent snapshots never leak across sets. All preprocessing parameters, statistics, and weights are fitted on runs 0053–0055 only.</p>
+
+    <table class="booktabs">
+      <tr>
+        <th style="text-align:left">Split</th>
+        <th style="text-align:left">Runs</th>
+        <th style="text-align:right">64-sc Vectors</th>
+        <th style="text-align:right">Joint (32×16)</th>
+      </tr>
+      <tr>
+        <td>Training</td>
+        <td>0053–0055</td>
+        <td style="text-align:right">507,853</td>
+        <td style="text-align:right">15,404</td>
+      </tr>
+      <tr>
+        <td>Validation</td>
+        <td>0056 (even / odd)</td>
+        <td style="text-align:right">83,502 / 82,871</td>
+        <td style="text-align:right">2,530 / 2,488</td>
+      </tr>
+      <tr class="hi">
+        <td>Test (once)</td>
+        <td>0057</td>
+        <td style="text-align:right">159,400</td>
+        <td style="text-align:right">4,807</td>
+      </tr>
+    </table>
+
+    <p style="margin-top:22px; font-size:22px; color:#5A6577; line-height:1.45;">
+      <b>Preprocessing (training-only fit):</b> NumPy TFRecord parser → <code>fftshift</code> → sounder timing/phase offset calibration (Euchner et al., WSA 2021) → extract sc 256–319 → screen vectors with 4th-order diff error &gt; −30 dB.
+    </p>
   </div>
 </div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>3 / 11</p></div>
-<aside>[Speaker 1 — ~50s] I led the data pipeline and preprocessing. We use the public DICHASUS dichasus-005x dataset from the University of Stuttgart: real indoor non-line-of-sight measurements with 32 antennas and 1,024 subcarriers. After fftshift and offset calibration, we take a 64-subcarrier block of 3.1 MHz and add synthetic pilot noise so we can sweep 0 to 30 dB SNR. We also discovered about 0.4% pure-noise vectors that the dataset SNR field missed, and screened them using fourth-order frequency differences. Crucially, we split by robot run: runs 53–55 train, run 56 validates, and run 57 is held out for one final test. I will now hand over to Speaker 2 for the mathematical formulation and protocol.</aside>
+
+<div class="foot"><span class="who">Speaker 1 · Problem, Literature &amp; Data</span><span>Group 12 · MCE 5901</span><span>3 / 11</span></div>
+<aside>[Speaker 1 — ~50s, point to the metallic barrier!] To test this honestly, I built the data pipeline on DICHASUS dichasus-005x from the University of Stuttgart. On the left is the actual 2D LiDAR map of the vacuum robot moving around an indoor room—you can literally see the diagonal white gap where a metallic barrier blocks the line of sight. One real-data surprise we caught is at the bottom left: about 0.4% of recorded vectors are pure sounder glitches that the dataset's own SNR field didn't flag, so we screen them cleanly using fourth-order frequency differences. And crucially, we never split randomly: runs 53 to 55 train, run 56 validates, and run 57 stays sealed for one single test. Now Speaker 2 will explain our mathematical formulation and the leakage trap we uncovered.</aside>
 </section>
 
 <section id="formulation" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 2 · MATHEMATICAL FORMULATION</p>
-  <span class="speaker-badge">Speaker 2 · Formulation &amp; Protocol</span>
-</div>
-<h2>Signal model, LMMSE (ridge regression), and GMM</h2>
-<div class="grid2">
-  <div class="eq-card">
-    <h3>1. Pilot Observation Model</h3>
-    <div class="eq-box"><span class="vec">y</span> = <span class="vec">h</span><sub>𝒫</sub> + <span class="vec">n</span>, &nbsp;&nbsp; <span class="vec">n</span> ~ 𝒞𝒩(<b>0</b>, σ<sup>2</sup><span class="mat">I</span><sub>n<sub>p</sub></sub>)</div>
-    <p class="eq-desc">Channel <span class="vec">h</span> ∈ ℂ<sup>N</sup> (N = 64 or 512), pilots on 𝒫 (|𝒫| = n<sub>p</sub>), withheld targets on ℳ. One global training scale <i>c</i> normalizes average entry power to 1, so SNR = 1/σ<sup>2</sup>.</p>
+<p class="kicker">03 · Mathematical Formulation &amp; Geometric Intuition</p>
+<h2>Global linear ridge regression vs. local nonlinear mixtures</h2>
+
+<div class="math-top">
+  <div>
+    <p class="math-label">Pilot Observation Model (1 Global Training Scale c)</p>
+    <div class="eq-inline"><span class="v">y</span> = <span class="v">h</span><sub>𝒫</sub> + <span class="v">n</span>, &nbsp;&nbsp; <span class="v">n</span> ~ 𝒞𝒩(<b>0</b>, σ<sup>2</sup><span class="m">I</span><sub>n<sub>p</sub></sub>)</div>
+    <p style="font-size:21px; color:#5A6577;">Channel <span style="font-style:italic"><b>h</b></span> ∈ ℂ<sup>N</sup> (N = 64 or 512), pilots on 𝒫, withheld targets on ℳ, pilot SNR = 1/σ<sup>2</sup>.</p>
   </div>
-  <div class="eq-card">
-    <h3>2. Evaluation Metric (Withheld Only)</h3>
-    <div class="eq-box">NMSE = 10 log<sub>10</sub> ( ∑<sub>i∈ℰ</sub> ‖<span class="vec">ĥ</span><sub>ℳ,i</sub> − <span class="vec">h</span><sub>ℳ,i</sub>‖<sup>2</sup> / ∑<sub>i∈ℰ</sub> ‖<span class="vec">h</span><sub>ℳ,i</sub>‖<sup>2</sup> )</div>
-    <p class="eq-desc">Computed strictly on the <b>unobserved subcarriers ℳ</b> across the evaluation set ℰ, reported in dB (lower is better).</p>
-  </div>
-  <div class="eq-card">
-    <h3>3. Covariance-Based LMMSE (≡ Ridge Regression)</h3>
-    <div class="eq-box"><span class="vec">ĥ</span> = <span class="vec">μ</span> + <span class="mat">C</span><sub>:,𝒫</sub> (<span class="mat">C</span><sub>𝒫𝒫</sub> + (σ<sup>2</sup> + ρp̄)<span class="mat">I</span>)<sup>−1</sup> (<span class="vec">y</span> − <span class="vec">μ</span><sub>𝒫</sub>)</div>
-    <p class="eq-desc">Sample mean <span class="vec">μ</span> &amp; covariance <span class="mat">C</span> from training runs; ρ ≥ 0 is validation-tuned diagonal loading. Equivalently, <b>ridge regression</b> from clean pilots to <span class="vec">h</span> with penalty |𝒯|σ<sup>2</sup>‖<span class="mat">W</span>‖<sub>F</sub><sup>2</sup>.</p>
-  </div>
-  <div class="eq-card">
-    <h3>4. Nonlinear GMM Conditional Mean (Turan, 2022)</h3>
-    <div class="eq-box"><span class="vec">ĥ</span> = ∑<sub>k=1</sub><sup>K</sup> p(k | <span class="vec">y</span>) <span class="mat">C</span><sub>k,:𝒫</sub> (<span class="mat">C</span><sub>k,𝒫𝒫</sub> + σ<sup>2</sup><span class="mat">I</span>)<sup>−1</sup> <span class="vec">y</span></div>
-    <p class="eq-desc">With mixture prior ∑ π<sub>k</sub> 𝒞𝒩(<b>0</b>, <span class="mat">C</span><sub>k</sub>), responsibilities p(k | <span class="vec">y</span>) adaptively blend K local LMMSE filters. Beats global LMMSE when <span class="vec">h</span> is <b>non-Gaussian</b>.</p>
+  <div>
+    <p class="math-label">Evaluation Metric (Withheld Subcarriers Only)</p>
+    <div class="eq-inline">NMSE = 10 log<sub>10</sub> ( ∑<sub>i∈ℰ</sub> ‖<span class="v">ĥ</span><sub>ℳ,i</sub> − <span class="v">h</span><sub>ℳ,i</sub>‖<sup>2</sup> / ∑<sub>i∈ℰ</sub> ‖<span class="v">h</span><sub>ℳ,i</sub>‖<sup>2</sup> )</div>
+    <p style="font-size:21px; color:#5A6577;">Scored strictly on unobserved entries ℳ across all evaluated vectors in dB.</p>
   </div>
 </div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>4 / 11</p></div>
-<aside>[Speaker 2 — ~55s] Thank you. I was responsible for the mathematical formulation, LMMSE baseline, and the leakage-free evaluation protocol. Top left is our signal model: noisy least-squares pilot observations y = h_P + n, scaled by one global constant from training data. Top right is NMSE, measured only on the withheld subcarriers. Bottom left is our classical reference, LMMSE, fitted on training mean and covariance with small diagonal loading rho; mathematically, on centered training channels, this is identical to ridge regression. Bottom right is the nonlinear GMM estimator from Turan 2022: a posterior-weighted mixture of K local LMMSE filters that can outperform global LMMSE whenever the true channel distribution departs from a single Gaussian.</aside>
+
+<div class="math-bottom">
+  <div class="math-col">
+    <h3>LMMSE ≡ Ridge Regression (One Global Ellipse)</h3>
+    <div class="eq-inline" style="font-size:29px; margin-top:12px;"><span class="v">ĥ</span> = <span class="v">μ</span> + <span class="m">C</span><sub>:,𝒫</sub> (<span class="m">C</span><sub>𝒫𝒫</sub> + (σ<sup>2</sup> + ρp̄)<span class="m">I</span>)<sup>−1</sup> (<span class="v">y</span> − <span class="v">μ</span><sub>𝒫</sub>)</div>
+    <div class="math-geom">
+      <svg width="210" height="150" viewBox="0 0 210 150" style="flex-shrink:0;">
+        <path d="M25 118 Q 105 18, 185 112" stroke="#94A3B8" stroke-width="5" stroke-dasharray="6 5" fill="none"/>
+        <ellipse cx="105" cy="86" rx="88" ry="44" fill="rgba(10,122,90,0.12)" stroke="#0A7A5A" stroke-width="2.5"/>
+        <circle cx="105" cy="86" r="4" fill="#0A7A5A"/>
+        <text x="105" y="144" text-anchor="middle" font-size="13" fill="#0A7A5A" font-weight="600">Single global covariance C</text>
+      </svg>
+      <p>Minimizes ∑‖<b>h̃</b><sub>i</sub> − <b>W</b><b>h̃</b><sub>𝒫,i</sub>‖<sup>2</sup> + |𝒯|σ<sup>2</sup>‖<b>W</b>‖<sub>F</sub><sup>2</sup> — exact <b>ridge regression</b> with noise power σ<sup>2</sup> as the L<sub>2</sub> penalty (ρ adds tuning shrinkage). Optimal when <b>h</b> lives in a linear Gaussian subspace.</p>
+    </div>
+  </div>
+
+  <div class="math-col gmm">
+    <h3>GMM Conditional Mean (Turan, 2022 · Local Ellipses)</h3>
+    <div class="eq-inline" style="font-size:29px; margin-top:12px;"><span class="v">ĥ</span> = ∑<sub>k=1</sub><sup>K</sup> p(k | <span class="v">y</span>) <span class="m">C</span><sub>k,:𝒫</sub> (<span class="m">C</span><sub>k,𝒫𝒫</sub> + σ<sup>2</sup><span class="m">I</span>)<sup>−1</sup> <span class="v">y</span></div>
+    <div class="math-geom">
+      <svg width="210" height="150" viewBox="0 0 210 150" style="flex-shrink:0;">
+        <path d="M25 118 Q 105 18, 185 112" stroke="#94A3B8" stroke-width="4" stroke-dasharray="6 5" fill="none"/>
+        <ellipse cx="48" cy="96" rx="30" ry="13" transform="rotate(-48 48 96)" fill="rgba(217,78,40,0.16)" stroke="#D94E28" stroke-width="2.2"/>
+        <ellipse cx="105" cy="66" rx="34" ry="13" fill="rgba(217,78,40,0.16)" stroke="#D94E28" stroke-width="2.2"/>
+        <ellipse cx="162" cy="94" rx="30" ry="13" transform="rotate(44 162 94)" fill="rgba(217,78,40,0.16)" stroke="#D94E28" stroke-width="2.2"/>
+        <text x="105" y="144" text-anchor="middle" font-size="13" fill="#D94E28" font-weight="600">K local covariances Ck</text>
+      </svg>
+      <p>Posterior weights <b>p(k | y)</b> adaptively select local LMMSE filters along a <b>curved non-Gaussian manifold</b>. For K = 1 it reduces to LMMSE; MLPs approximate 𝔼[<b>h</b><sub>ℳ</sub> | <b>y</b>] directly via MSE.</p>
+    </div>
+  </div>
+</div>
+
+<div class="foot"><span class="who">Speaker 2 · Formulation &amp; Fair Protocol</span><span>Group 12 · MCE 5901</span><span>4 / 11</span></div>
+<aside>[Speaker 2 — ~55s, link to the geometry!] Thanks. I led the mathematical formulation, baselines, and evaluation protocol. At the top is our clean signal model: noisy least-squares pilots y = h_P + n under one global training scale, evaluated by NMSE strictly on the withheld subcarriers. Now look at the geometric contrast at the bottom—this is the heart of the talk. On the left, covariance LMMSE is literally the ridge regression we studied in class, with noise variance sigma-squared acting as the regularization weight; geometrically, it wraps the whole dataset in one single Gaussian ellipse. On the right, the GMM estimator wraps a curved channel manifold in K tight local ellipses and blends local LMMSE filters using posterior weights p(k|y). So the whole empirical question boils down to geometry: is the real channel flat like a single ellipse, or curved?</aside>
 </section>
 
 <section id="protocol" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 2 · EVALUATION PROTOCOL</p>
-  <span class="speaker-badge">Speaker 2 · Formulation &amp; Protocol</span>
+<p class="kicker">04 · The Leakage Trap &amp; Anti-Hype Protocol</p>
+<h2>How easily a learned model looks better — and how we prevented it</h2>
+
+<div class="mirage-band">
+  <div>
+    <p class="mirage-num">+1–2 dB</p>
+    <p class="mirage-sub">A FAKE MLP WIN</p>
+  </div>
+  <div class="mirage-text">
+    <h3>Plot twist from our pilot check: per-snapshot power normalization leaks ‖h‖</h3>
+    <p>Normalizing each snapshot by its own true power forces every channel onto a unit sphere — handing the network the true channel norm that a real receiver never knows. Switching to <b>one global training scale</b> made that 1–2 dB advantage vanish immediately.</p>
+  </div>
 </div>
-<h2>A protocol that cannot flatter the learned model</h2>
-<div class="grid2">
-  <div class="card"><h3>One global scale</h3><p class="ctext">Normalizing each snapshot by its own true power leaks ‖<b>h</b>‖. In our pilot check it gave the MLP a fake 1–2 dB advantage over LMMSE.</p></div>
-  <div class="card"><h3>Separate selection &amp; reporting</h3><p class="ctext">Run 0056 is split into 50-snapshot blocks: even blocks choose ρ, (K, α), and best epoch; odd blocks (52 blocks) report validation numbers.</p></div>
-  <div class="card"><h3>Paired block bootstrap</h3><p class="ctext">All methods share identical pilots, noise realizations, and resampled blocks (B = 2000). Verified against 200-snapshot merged blocks.</p></div>
-  <div class="card"><h3>Frozen before the single test run</h3><p class="ctext">Models and rules were locked in <code>frozen.json</code> before touching run 0057: “better” requires 95% CI &gt; 0 <b>and</b> gain ≥ 0.1 dB.</p></div>
+
+<div class="pipeline-wrap">
+  <svg width="1712" height="164" viewBox="0 0 1712 164" xmlns="http://www.w3.org/2000/svg">
+    <!-- Stage 1 -->
+    <rect x="0" y="18" width="380" height="128" rx="10" fill="#FFFFFF" stroke="#0A7A5A" stroke-width="2.5"/>
+    <text x="24" y="54" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#0A7A5A">1 · FIT ONLY</text>
+    <text x="24" y="88" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#141D2E">Runs 0053–0055</text>
+    <text x="24" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="20" fill="#5A6577">Global scale c, μ, C, GMM, MLPs</text>
+
+    <path d="M388 82 L434 82" stroke="#94A3B8" stroke-width="3" marker-end="url(#arr)"/>
+    <!-- Stage 2 -->
+    <rect x="444" y="18" width="400" height="128" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+    <text x="468" y="54" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#D97706">2 · SEPARATE VAL BLOCKS</text>
+    <text x="468" y="88" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#141D2E">Run 0056 (50-snap)</text>
+    <text x="468" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="20" fill="#5A6577">Even: tune ρ, (K,α), epoch · Odd: report</text>
+
+    <path d="M852 82 L898 82" stroke="#94A3B8" stroke-width="3"/>
+    <polygon points="894,74 910,82 894,90" fill="#94A3B8"/>
+    <polygon points="430,74 446,82 430,90" fill="#94A3B8"/>
+    <!-- Stage 3 -->
+    <rect x="910" y="18" width="376" height="128" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+    <text x="934" y="54" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#2563EB">3 · PAIRED UNCERTAINTY</text>
+    <text x="934" y="88" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#141D2E">Block Bootstrap</text>
+    <text x="934" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="18" fill="#5A6577">Same noise · 3 seeds · 50/200-snap CI</text>
+
+    <path d="M1294 82 L1340 82" stroke="#94A3B8" stroke-width="3"/>
+    <polygon points="1336,74 1352,82 1336,90" fill="#94A3B8"/>
+    <!-- Stage 4 -->
+    <rect x="1352" y="18" width="360" height="128" rx="10" fill="#111A2C" stroke="#111A2C" stroke-width="2.5"/>
+    <text x="1376" y="54" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#5EEAD4">4 · FROZEN SINGLE TEST</text>
+    <text x="1376" y="88" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">Run 0057 (1× Only)</text>
+    <text x="1376" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="17.5" fill="#CBD5E1">Better ⇔ 95% CI &gt; 0 &amp; gain ≥ 0.1 dB</text>
+  </svg>
+
+  <div class="pipe-notes">
+    <div class="pipe-note"><h4>Zero test peeking</h4><p>All loadings, GMM grids, and checkpoints were locked in <code>frozen.json</code> before touching run 0057.</p></div>
+    <div class="pipe-note"><h4>Matched pilot noise</h4><p>Every estimator receives identical pilots and identical wrong SNR values during mismatch tests.</p></div>
+    <div class="pipe-note"><h4>Correlation-aware CI</h4><p>Resampling 50- and 200-snapshot blocks prevents consecutive snapshots from inflating significance.</p></div>
+    <div class="pipe-note"><h4>Rehearsal verified</h4><p>Test script ran only after reproducing every validation metric bit-for-bit on run 0056.</p></div>
+  </div>
 </div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>5 / 11</p></div>
-<aside>[Speaker 2 — ~50s] A major lesson of our project is how easy it is to accidentally flatter a neural network. First, normalizing each snapshot by its own power leaks the true channel norm and created a fake 1 to 2 dB MLP gain in our pilot check; one global training scale removes that leak. Second, we split validation run 56 into alternating 50-snapshot blocks so tuning and reporting never touch the same data. Third, we compute paired block-bootstrap 95% confidence intervals—also cross-checked with 200-snapshot blocks—because consecutive snapshots are correlated. Finally, we froze all hyperparameters and judging criteria before running test run 57 exactly once. Next, Speaker 3 will present the models and our 64-subcarrier results.</aside>
+
+<div class="foot"><span class="who">Speaker 2 · Formulation &amp; Fair Protocol</span><span>Group 12 · MCE 5901</span><span>5 / 11</span></div>
+<aside>[Speaker 2 — ~50s, emphasize the plot twist!] Before showing any results, I want to share our biggest methodological surprise. In our very first pilot run, our MLP beat LMMSE by 1 to 2 dB—we almost celebrated! Then we audited why: normalizing each snapshot by its own true power secretly leaked the channel norm to the network. Once we switched to a single global scale from training data, that 2 dB gain completely disappeared. That taught us to build the four-stage anti-hype pipeline below: fit only on runs 53–55; split validation run 56 into alternating 50-snapshot blocks so tuning and reporting never overlap; use paired block bootstrap—double-checked with 200-snapshot blocks—over 3 seeds; and lock every choice in frozen.json before evaluating run 57 exactly once. Speaker 3 will now reveal why the channel geometry predicts what happens next.</aside>
 </section>
 
 <section id="methods" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 3 · METHODS &amp; ALTERNATIVES</p>
-  <span class="speaker-badge">Speaker 3 · Neural Models &amp; 64-sc</span>
-</div>
-<h2>Methods compared and alternatives considered</h2>
-<div class="cols">
-  <div class="col">
-    <h3>Within a 64-subcarrier block</h3>
-    <p class="item">Linear &amp; natural cubic-spline <b>interpolation</b> (no statistics or SNR needed)</p>
-    <p class="item key"><b>LMMSE</b> with training mean/covariance (~508k vectors): reference for every gain</p>
-    <p class="item"><b>MLP (2 × 128 ReLU, ~33k params)</b>, four variants: plain MSE, relative-error loss, LMMSE + residual MLP, and blind (no SNR input)</p>
-    <p class="item">16, 8, or 4 pilots · 0–30 dB · 3 training seeds · best-epoch selection</p>
+<p class="kicker">05 · The Physical Hinge &amp; Models Compared</p>
+<h2>Frequency is nearly a 2D line — antennas open a curved manifold</h2>
+
+<div class="split-55">
+  <div>
+    <img class="seamless-img" src="fig/s_spectrum.png" alt="Cumulative covariance energy: 2 eigenmodes carry 99.99% of 64-subcarrier energy, vs 28 modes for 99% of 32x16 joint energy.">
   </div>
-  <div class="col">
-    <h3>Joint extension: 32 antennas × 16 subcarriers</h3>
-    <p class="item key"><b>Joint LMMSE</b> with the 512 × 512 training covariance</p>
-    <p class="item"><b>GMM estimator</b>: EM from k-means (K ≤ 64, shrunk covariances, 3 seeds)</p>
-    <p class="item"><b>Joint MLP (2 × 512, ~789k params)</b>, plain &amp; residual (common-phase augmentation)</p>
-    <p class="item">Pilots on 32 × 4 or 8 × 4 (antenna × sc) · 0–30 dB · 3 seeds</p>
+  <div>
+    <div class="track-block">
+      <h3>Track A · Frequency-Only (64 Subcarriers)</h3>
+      <ul class="track-list">
+        <li><b>Baselines:</b> linear &amp; cubic-spline interpolation; training-covariance <b>LMMSE</b></li>
+        <li><b>4 MLP variants (2 × 128 ReLU, 33k params, 3 seeds):</b> Plain MSE, Relative-error loss (weighted by 1/ε(σ²)), LMMSE + Residual MLP, and Blind (no SNR input)</li>
+        <li><b>Sweep:</b> 16, 8, or 4 pilots × 0–30 dB SNR + full mismatch grid</li>
+      </ul>
+    </div>
+
+    <div class="track-block joint">
+      <h3>Track B · Joint Antenna–Frequency (32 × 16 = 512)</h3>
+      <ul class="track-list">
+        <li><b>Joint LMMSE</b> (512 × 512 covariance) vs. <b>GMM</b> (K ≤ 64, shrunk local covariances, 3 seeds) vs. <b>Joint MLP / Residual</b> (2 × 512, 789k params, phase-augmented)</li>
+        <li><b>Pilot patterns:</b> all 32 antennas × 4 sc, or sparse 8 antennas × 4 sc</li>
+      </ul>
+    </div>
+
+    <p class="design-footnote">
+      <b>Alternatives considered:</b> Single-snapshot input is a short 1D pilot vector (not a 2D time–frequency image), so we used MLPs over CNNs (ChannelNet/ReEsNet). A wider <b>3 × 256 MLP</b> tested on validation was worse at 30 dB (−1.92 / −1.14 dB) and dropped.
+    </p>
   </div>
 </div>
-<div class="strip">
-  <div class="strip-item"><b>Why MLP over 2D CNN (ChannelNet/ReEsNet)?</b> Single-snapshot input is a short 1D pilot vector, not a 2D time–frequency grid.</div>
-  <div class="strip-item"><b>Wider 3 × 256 MLP tested?</b> Yes on validation (seed 0); worse at 30 dB (−1.92 / −1.14 dB), so not carried to test.</div>
-  <div class="strip-item"><b>Why add spatial dimension?</b> 2 modes hold 99.99% of 64-sc energy, vs. 28 modes for 99% of 512-dim joint energy.</div>
-</div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>6 / 11</p></div>
-<aside>[Speaker 3 — ~55s] I led the neural network design, training across three seeds, and the 64-subcarrier evaluation including SNR mismatch. On the 64-subcarrier block we compare linear and cubic-spline interpolation, LMMSE, and four 2-by-128 MLP variants: plain MSE, relative-error weighted loss to protect high-SNR accuracy, a residual MLP correcting LMMSE, and a blind MLP without SNR input. Why MLPs instead of CNNs like ChannelNet or ReEsNet? Because one snapshot is a short 1D pilot vector rather than a 2D image. We also tested a wider 3-by-256 network on validation, which performed worse at 30 dB and was not carried forward. On the right is our 512-dimensional joint antenna-frequency extension comparing Joint LMMSE, GMM, and larger 2-by-512 joint MLPs.</aside>
+
+<div class="foot"><span class="who">Speaker 3 · Neural Models, 64-sc &amp; Mismatch</span><span>Group 12 · MCE 5901</span><span>6 / 11</span></div>
+<aside>[Speaker 3 — ~55s, connect the left spectrum directly to the two tracks!] I led the neural network design, 3-seed training, and the 64-subcarrier evaluation. Look at the training covariance spectrum on the left—it basically predicts our entire test set before we even run it. Inside a single 3.1-MHz frequency block, the green curve hits 99.99% energy in just TWO eigenmodes. It's practically a 2D linear subspace! That's why we designed Track A with four targeted MLP variants—including relative-error loss for high SNR, a residual link on top of LMMSE, and a blind variant without SNR input—and why we tested and dropped a wider 3×256 MLP on validation. By contrast, the orange curve stacks all 32 antennas: it takes 28 modes to reach 99% energy even though the robot only moves in 2D space. That curved manifold motivates Track B, where we test GMM and larger joint MLPs. Let's see what actually happened on the held-out test run 0057.</aside>
 </section>
 
 <section id="r-main" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 3 · RESULT 1 · TEST RUN 0057</p>
-  <span class="speaker-badge">Speaker 3 · Neural Models &amp; 64-sc</span>
+<p class="kicker">06 · Test Run 0057 · Classical Baselines</p>
+<h2>Covariance LMMSE crushes interpolation — and splines backfire</h2>
+
+<div class="split-stat-chart">
+  <div class="stat-rail">
+    <div class="rail-item">
+      <p class="rail-big">+1.7 to +9.7 dB</p>
+      <p class="rail-desc"><b>LMMSE over linear interpolation</b> across 4–16 pilots and 0–30 dB (paired 95% CI ≤ ±0.13 dB). LMMSE pools noise across all pilots.</p>
+    </div>
+    <div class="rail-item">
+      <p class="rail-big ink">~2.5 dB</p>
+      <p class="rail-desc"><b>Cost per halving of pilots</b> for LMMSE (2.3–2.7 dB), directly quantifying the pilot-overhead vs. accuracy trade-off.</p>
+    </div>
+    <div class="rail-item">
+      <p class="rail-big co">−0.8 to −1.5 dB</p>
+      <p class="rail-desc"><b>Cubic spline is worse than linear</b> at every SNR: on a smooth channel, spline weights only amplify pilot noise.</p>
+    </div>
+  </div>
+  <div>
+    <img class="seamless-img" src="fig/s_nmse.png" alt="NMSE vs pilot SNR on test run 0057 for 16, 8, and 4 pilots.">
+  </div>
 </div>
-<h2>LMMSE beats linear interpolation by 1.7 to 9.7 dB</h2>
-<img class="fig" src="fig/s_nmse.png" alt="NMSE versus pilot SNR on test run 0057 for 16, 8 and 4 of 64 pilots.">
-<p class="note">Each halving of pilots costs LMMSE <b>2.3–2.7 dB</b>. Cubic spline is <b>0.8–1.5 dB worse</b> than linear interpolation at every SNR because it amplifies pilot noise on a smooth channel.</p>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>7 / 11</p></div>
-<aside>[Speaker 3 — ~45s] Here is our first result on the held-out test run 0057. LMMSE outperforms linear interpolation by 9.7 dB at 0 dB with 16 pilots, down to 1.7 dB at 30 dB with 4 pilots. Because LMMSE averages noise across all pilots rather than just two neighbors, halving the pilot density costs about 2.5 dB. Interestingly, cubic spline is consistently 0.8 to 1.5 dB worse than linear interpolation—the channel is so smooth that spline oscillation only amplifies noise. Notice the dashed MLP curve sits almost on top of LMMSE; let's zoom into their difference.</aside>
+
+<div class="foot"><span class="who">Speaker 3 · Neural Models, 64-sc &amp; Mismatch</span><span>Group 12 · MCE 5901</span><span>7 / 11</span></div>
+<aside>[Speaker 3 — ~45s] First, on the held-out test run 0057, classical baselines separate cleanly. LMMSE beats linear interpolation by almost 10 dB at 0 dB with 16 pilots, and still by 1.7 dB at 30 dB with just 4 pilots, because it denoises across all pilots jointly rather than just two neighbors. Halving the pilots costs LMMSE a clean 2.5 dB. One counterintuitive finding: natural cubic spline is consistently 0.8 to 1.5 dB worse than simple linear interpolation at every SNR—the channel is already so smooth that higher-order spline weights just amplify noise. Notice the dashed orange MLP line sits right on top of LMMSE—so let's zoom in.</aside>
 </section>
 
 <section id="r-gain" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 3 · RESULT 2 · TEST RUN 0057</p>
-  <span class="speaker-badge">Speaker 3 · Neural Models &amp; 64-sc</span>
+<p class="kicker">07 · Test Run 0057 · The 64-Subcarrier MLP Verdict</p>
+<h2>As the 2-mode spectrum predicted, MLPs add zero accuracy on frequency</h2>
+
+<div class="hero-banner">
+  <div class="hero-zero">
+    <p class="big">0 / 84</p>
+    <p class="cap">MLP cells beat LMMSE under the frozen rule<br><span style="font-size:20px; font-weight:400; color:#5A6577;">4 variants × 3 pilot densities × 7 SNRs · verified on 50 &amp; 200-snapshot blocks</span></p>
+  </div>
+  <div class="mini-stats">
+    <div class="mini-stat"><p class="mv" style="color:#D94E28;">35</p><p class="ml">cells strictly worse</p></div>
+    <div class="mini-stat"><p class="mv">49</p><p class="ml">within ±0.1 dB</p></div>
+    <div class="mini-stat"><p class="mv" style="color:#0A7A5A;">&lt; 0.005 dB</p><p class="ml">residual MLP Δ</p></div>
+  </div>
 </div>
-<h2>No MLP variant beats LMMSE: 0 of 84 settings</h2>
-<img class="fig" src="fig/s_gain.png" alt="Gain of four MLP variants over LMMSE versus pilot SNR for 16, 8 and 4 pilots.">
-<p class="note">35 cells are worse, 49 lie within ±0.1 dB; plain MLP loses <b>0.93–1.56 dB</b> at 30 dB (weighted loss halves this to 0.33–0.57 dB). Why: 2 eigenmodes carry <b>99.99%</b> of the 3.1-MHz block energy.</p>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>8 / 11</p></div>
-<aside>[Speaker 3 — ~55s] This plot shows the paired gain of all four MLP variants over LMMSE with 95% block-bootstrap intervals; positive means better. Across 4 variants, 3 pilot densities, and 7 SNRs—84 cells in total—zero cells beat LMMSE under our frozen rule, confirmed with both 50- and 200-snapshot blocks. Up to 15 dB all variants stay within 0.2 dB; at 30 dB the plain MLP drops by 0.9 to 1.6 dB due to approximation error. The relative-error loss halves that high-SNR gap, and the residual MLP shrinks its correction to nearly zero. The physical reason: two eigenmodes hold 99.99% of the block energy, leaving virtually nothing nonlinear for an MLP to exploit.</aside>
+
+<div style="flex:1; display:flex; flex-direction:column; justify-content:center; margin-top:12px;">
+  <img class="seamless-img" style="max-height:520px;" src="fig/s_gain.png" alt="Paired gain of four MLP variants over LMMSE on test run 0057.">
+  <p style="font-size:23px; color:#475569; margin-top:10px; text-align:center;">
+    Plain MLP stays within 0.07 dB up to 15 dB, then drops <b>0.93–1.56 dB at 30 dB</b> (relative-error loss cuts this to 0.33–0.57 dB). Residual MLP shrinks its own correction to zero.
+  </p>
+</div>
+
+<div class="foot"><span class="who">Speaker 3 · Neural Models, 64-sc &amp; Mismatch</span><span>Group 12 · MCE 5901</span><span>8 / 11</span></div>
+<aside>[Speaker 3 — ~55s, punch the 0 out of 84!] Zooming into the paired gain over LMMSE, the verdict is unmistakable: zero out of 84 settings beat LMMSE—same result whether we bootstrap 50- or 200-snapshot blocks. Thirty-five cells are strictly worse, and the other 49 sit inside plus-or-minus 0.1 dB. Above 20 dB SNR, the plain MLP's own approximation error surfaces, losing up to 1.6 dB at 30 dB; relative-error weighting cuts that gap in half, and the residual network literally learns to turn itself off, differing from LMMSE by less than 0.005 dB. That matches the 2-eigenmode spectrum we just saw—and costs 16× the MACs for no gain. So is the 64-subcarrier MLP useless? Not quite—look what happens when we break LMMSE's key assumption.</aside>
 </section>
 
 <section id="r-mismatch" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 3 · RESULT 3 · TEST RUN 0057 (16 PILOTS)</p>
-  <span class="speaker-badge">Speaker 3 · Neural Models &amp; 64-sc</span>
+<p class="kicker">08 · Test Run 0057 · The Robustness Pivot (16 Pilots)</p>
+<h2>When SNR is unknown, LMMSE falls off a cliff — a blind MLP holds steady</h2>
+
+<div style="margin-top:20px;">
+  <img class="seamless-img" style="max-height:485px;" src="fig/s_mismatch.png" alt="Left: asymmetric NMSE loss vs assumed minus true SNR; Right: fixed 20 dB LMMSE vs blind MLP.">
 </div>
-<h2>A wrong SNR hurts LMMSE; a blind MLP needs none</h2>
-<img class="figlow" src="fig/s_mismatch.png" alt="Left: NMSE loss vs SNR offset; Right: fixed 20 dB design vs blind MLP.">
-<p class="note">Mismatch is asymmetric: assuming SNR <b>10 dB too low</b> costs LMMSE <b>2.1–2.4 dB</b> (up to 16.8–20.0 dB at −30 dB offset); 10 dB too high costs only <b>0.7 dB</b>. The blind MLP stays within <b>0.29 dB</b> of ideal LMMSE up to 20 dB.</p>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>9 / 11</p></div>
-<aside>[Speaker 3 — ~55s] LMMSE requires knowing the noise variance. What happens when the assumed SNR is wrong? On the left, the penalty is strongly asymmetric: underestimating SNR by 10 dB makes LMMSE over-smooth the channel and lose 2.1 to 2.4 dB—up to 20 dB at the extreme—whereas overestimating by 10 dB only loses 0.7 dB. On the right, an LMMSE fixed for 20 dB loses 2.3 dB at 0 dB true SNR. In contrast, our blind MLP takes no SNR input yet stays within 0.29 dB of ideal matched LMMSE up to 20 dB across all three pilot densities. So on a narrow block, the MLP's real advantage is robustness, not accuracy. I now pass to Speaker 4 for the joint antenna-frequency extension and conclusions.</aside>
+
+<div class="contrast-2col">
+  <div class="c-col">
+    <h3>Where LMMSE breaks: asymmetric under-estimation cliff</h3>
+    <p>Assuming SNR <b>10 dB too low</b> over-smooths true signal and costs <b>2.1–2.4 dB</b> (up to <b>16.8–20.0 dB</b> at −30 dB offset); assuming 10 dB too high costs only <b>0.7 dB</b>. A fixed 20 dB LMMSE loses <b>2.3 dB</b> at 0 dB.</p>
+  </div>
+  <div class="c-col good">
+    <h3>Where the blind MLP shines: implicit noise adaptation</h3>
+    <p>Trained across 0–30 dB with <b>no SNR input</b>, the blind MLP infers noise from energy outside the 2 signal modes — staying within <b>0.29 dB</b> of ideal matched LMMSE up to 20 dB across all three pilot densities.</p>
+  </div>
+</div>
+
+<div class="foot"><span class="who">Speaker 3 · Neural Models, 64-sc &amp; Mismatch</span><span>Group 12 · MCE 5901</span><span>9 / 11</span></div>
+<aside>[Speaker 3 — ~55s] LMMSE needs to know the true noise variance. Look at the left plot when the receiver's SNR estimate is wrong: the penalty is starkly asymmetric. Underestimating SNR makes LMMSE over-smooth the real channel—losing 2.1 to 2.4 dB at a 10 dB error, and up to 20 dB at the extreme—whereas overestimating by 10 dB only costs 0.7 dB. On the right, if you hard-code LMMSE for 20 dB, it loses 2.3 dB at low SNR. Now look at the dark curve: our blind MLP never sees the SNR at all, yet because noise spills outside those two dominant signal modes, it implicitly reads the noise level and stays within 0.29 dB of ideal LMMSE all the way up to 20 dB! So on a narrow block, learning earns its keep through robustness, not peak accuracy. Now Speaker 4 will show what happens when we open up the 32-antenna spatial dimension.</aside>
 </section>
 
 <section id="r-joint" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 4 · RESULT 4 · JOINT EXTENSION &amp; COMPLEXITY</p>
-  <span class="speaker-badge">Speaker 4 · Joint GMM &amp; Summary</span>
+<p class="kicker">09 · Test Run 0057 · The Spatial Comeback &amp; The Compute Bill</p>
+<h2>Across 32 antennas, GMM wins 8/8 — but charges 64× the compute</h2>
+
+<div class="split-dual-fig">
+  <div>
+    <img class="seamless-img" style="max-height:540px;" src="fig/s_joint.png" alt="Gain over joint LMMSE for 8x4 and 32x4 pilot patterns on test run 0057.">
+  </div>
+  <div>
+    <img class="seamless-img" style="max-height:540px;" src="fig/s_pareto.png" alt="Accuracy gain at 8x4 20 dB vs single-core CPU latency in log microseconds.">
+  </div>
 </div>
-<h2>Across antennas, GMM gains up to 5.9 dB — at 64× MACs</h2>
-<img class="fig-mid" src="fig/s_joint.png" alt="Gain over joint LMMSE versus pilot SNR for 8x4 and 32x4 pilot patterns.">
-<div class="cost-strip">
-  <table>
-    <tr>
-      <th style="text-align:left">Method (8/64 sc top · 32×4 joint bottom)</th>
-      <th style="text-align:right">Real Params</th>
-      <th style="text-align:right">Real MACs</th>
-      <th style="text-align:right">Single-Core CPU</th>
-      <th style="text-align:left">Key Trade-off on Test Run 0057</th>
-    </tr>
-    <tr>
-      <td>LMMSE / MLP 2×128 (64-sc)</td>
-      <td style="text-align:right">1.2k / 33.3k</td>
-      <td style="text-align:right">2.0k / 32.9k</td>
-      <td style="text-align:right">0.57 µs / 3.9 µs</td>
-      <td>LMMSE wins on accuracy &amp; speed; blind MLP adds SNR robustness</td>
-    </tr>
-    <tr>
-      <td>Joint LMMSE / Joint Res-MLP</td>
-      <td style="text-align:right">132k / 954k</td>
-      <td style="text-align:right">262k / 1.11M</td>
-      <td style="text-align:right">12.4 µs / 65.8 µs</td>
-      <td>Residual link removes plain joint MLP's 11.1 dB error floor at 30 dB</td>
-    </tr>
-    <tr>
-      <td><b>GMM (K = 64, precomputed)</b></td>
-      <td style="text-align:right"><b>8.39M</b></td>
-      <td style="text-align:right"><b>16.81M (64×)</b></td>
-      <td style="text-align:right"><b>763 µs (61×)</b></td>
-      <td><b>Wins 8/8 vs LMMSE</b> (+2.95 to +5.85 dB at 8×4; +0.17 to +2.08 dB at 32×4)</td>
-    </tr>
-  </table>
+
+<div class="bottom-metrics">
+  <div class="bm">
+    <p class="bmv em">8 / 8 wins</p>
+    <p class="bml">GMM beats joint LMMSE in every row (+0.17 to +2.08 dB at 32×4)</p>
+  </div>
+  <div class="bm">
+    <p class="bmv em">+2.95 to +5.85 dB</p>
+    <p class="bml">GMM gain with pilots on only 8/32 antennas (LMMSE stalls at −2 to −3 dB)</p>
+  </div>
+  <div class="bm">
+    <p class="bmv">Res-MLP fix</p>
+    <p class="bml">Residual link eliminates plain joint MLP's 11.1 dB error floor at 30 dB</p>
+  </div>
+  <div class="bm">
+    <p class="bmv co">64× MACs · 763 µs</p>
+    <p class="bml">GMM K=64 (8.39M params); absolute NMSE at 8×4 is still −4.9 to −8.8 dB</p>
+  </div>
 </div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>10 / 11</p></div>
-<aside>[Speaker 4 — ~65s] I led the joint antenna-frequency extension, computational complexity benchmark, and final integration. Once we include all 32 antennas, the channel manifold becomes nonlinear across transmitter positions and global LMMSE struggles—especially when pilots sit on only 8 of 32 antennas, where LMMSE stalls around minus 2 to minus 3 dB. Here, the GMM estimator beats joint LMMSE in all 8 settings: by 2.95 to 5.85 dB with 8 pilot antennas, and 0.17 to 2.08 dB with all 32 antennas. The plain joint MLP hits an 11 dB error floor at 30 dB on 32×4 pilots, which the residual connection eliminates. Two caveats: absolute NMSE at 8×4 pilots is still minus 4.9 to minus 8.8 dB, and as the table shows, GMM with K=64 costs 64 times the MACs and 763 microseconds per vector versus 12 microseconds for joint LMMSE.</aside>
+
+<div class="foot"><span class="who">Speaker 4 · Joint Extension, Complexity &amp; Summary</span><span>Group 12 · MCE 5901</span><span>10 / 11</span></div>
+<aside>[Speaker 4 — ~65s, use both plots together!] I led the 32-antenna joint extension, single-core latency benchmark, and final integration. Here the story completely flips. On the left, when pilots sit on only 8 of 32 antennas, one global Gaussian covariance cannot extrapolate to the other 24 antennas—joint LMMSE stalls around minus 2 to minus 3 dB. Meanwhile, our local-covariance GMM wins all 8 test settings: up to +5.85 dB with 8 pilot antennas, and +2.08 dB at 0 dB even when all 32 antennas carry pilots. Notice also how the plain joint MLP crashes by 11 dB at 30 dB, while the residual link cleanly fixes that floor. Now look at the right plot—the engineering reality check: GMM achieves the highest accuracy, but at 64× the MACs and 763 microseconds per snapshot versus 12 microseconds for joint LMMSE, and at 8×4 pilots absolute NMSE is still minus 5 to minus 9 dB.</aside>
 </section>
 
 <section id="takeaways" class="dark" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 4 · CONCLUSIONS &amp; CONTRIBUTIONS</p>
-  <span class="speaker-badge">Speaker 4 · Joint GMM &amp; Summary</span>
+<p class="kicker">10 · Practical Receiver Playbook &amp; Contributions</p>
+<h2>When should a real OFDM receiver use learning?</h2>
+
+<table class="playbook">
+  <tr>
+    <th style="width:28%;">Operating Regime</th>
+    <th style="width:24%;">Recommended Estimator</th>
+    <th style="width:48%;">Test-Run 0057 Evidence &amp; Engineering Trade-off</th>
+  </tr>
+  <tr>
+    <td class="cond">Narrow frequency block (3.1 MHz), reliable SNR</td>
+    <td class="rec">Covariance LMMSE</td>
+    <td><b>0 / 84</b> MLP cells beat LMMSE; gains <b>1.7–9.7 dB</b> over linear interpolation at just <b>0.57 µs</b> (2k MACs).</td>
+  </tr>
+  <tr>
+    <td class="cond">Narrow block, unreliable or unknown SNR</td>
+    <td class="rec">Blind MLP (no SNR input)</td>
+    <td>Avoids LMMSE's asymmetric <b>2–20 dB</b> under-estimation cliff; stays within <b>0.29 dB</b> of ideal LMMSE up to 20 dB (3.9 µs).</td>
+  </tr>
+  <tr>
+    <td class="cond">Multi-antenna array with sparse antenna pilots</td>
+    <td class="rec">GMM / Residual Prior</td>
+    <td>Nonlinear spatial manifold pays off: GMM wins <b>8 / 8</b> settings (up to <b>+5.85 dB</b>), but requires structured compression to cut its <b>64×</b> compute bill.</td>
+  </tr>
+</table>
+
+<div class="team-strip">
+  <div class="t-member"><p class="tn">Speaker 1 · [Name]</p><p class="td">Literature review, DICHASUS TFRecord pipeline, offset calibration &amp; Δ⁴H CSI screening.</p></div>
+  <div class="t-member"><p class="tn">Speaker 2 · [Name]</p><p class="td">Math formulation (ridge equivalence), LMMSE/spline baselines, anti-leakage protocol &amp; bootstrap CI.</p></div>
+  <div class="t-member"><p class="tn">Speaker 3 · [Name]</p><p class="td">4 MLP variants across 3 seeds, 64-sc evaluation &amp; asymmetric SNR-mismatch analysis.</p></div>
+  <div class="t-member"><p class="tn">Speaker 4 · [Name]</p><p class="td">Joint 32×16 GMM &amp; joint MLPs, pinned single-core cost benchmark &amp; report/slides integration.</p></div>
 </div>
-<h2>Learning helps where the manifold is nonlinear &amp; pilots are scarce</h2>
-<div class="take">
-  <div class="takerow"><p class="tnum">1</p><p class="ttext"><b>Narrow 3.1-MHz block → use LMMSE:</b> 0 of 84 MLP cells beat LMMSE on test run 0057; LMMSE gains 1.7–9.7 dB over linear interpolation at 0.57 µs.</p></div>
-  <div class="takerow"><p class="tnum">2</p><p class="ttext"><b>Unreliable SNR estimate → blind MLP:</b> stays within ~0.3 dB of ideal LMMSE up to 20 dB, avoiding LMMSE's 2–20 dB under-estimation penalty.</p></div>
-  <div class="takerow"><p class="tnum">3</p><p class="ttext"><b>Across 32 antennas → GMM prior:</b> beats joint LMMSE in 8/8 settings (up to +5.9 dB), trading 64× MACs for spatial extrapolation.</p></div>
-</div>
-<div class="contrib-grid">
-  <div class="contrib-card"><p class="cname">Speaker 1 · [Name]</p><p class="cdesc">Literature synthesis, DICHASUS TFRecord pipeline, calibration &amp; CSI screening.</p></div>
-  <div class="contrib-card"><p class="cname">Speaker 2 · [Name]</p><p class="cdesc">Math formulation, LMMSE/spline baselines, leakage-free protocol &amp; bootstrap CI.</p></div>
-  <div class="contrib-card"><p class="cname">Speaker 3 · [Name]</p><p class="cdesc">4 MLP variants (3 seeds), 64-sc evaluation &amp; SNR-mismatch robustness analysis.</p></div>
-  <div class="contrib-card"><p class="cname">Speaker 4 · [Name]</p><p class="cdesc">Joint 32×16 GMM &amp; joint MLPs, single-core cost benchmark &amp; report/slides integration.</p></div>
-</div>
-<p class="note small" style="margin-top:18px; color:#9FB0C6;"><b>Limitations &amp; Future Work:</b> single indoor room (test next on dichasus-015x), synthetic white pilot noise, Kronecker mixture covariances, wider blocks &amp; QPSK/16-QAM BER. &nbsp;·&nbsp; Code: github.com/zzoewlxx/mce5901-ofdm-channel-reconstruction</p>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction · Thank you — Questions?</p><p>11 / 11</p></div>
-<aside>[Speaker 4 — ~50s] To conclude with practical receiver guidance. First, within a narrow 3-MHz block, use covariance-based LMMSE—no MLP beat it across 84 test settings. Second, when the noise level is unreliable, a blind MLP offers strong robustness within 0.3 dB up to 20 dB SNR. Third, learned priors truly shine across antennas when pilots are sparse: our GMM wins 8 of 8 joint settings by up to 5.9 dB, at 64 times the compute. At the bottom we summarize each team member's concrete contributions alongside key limitations—one room and synthetic pilot noise—and future directions like cross-room dichasus-015x and Kronecker covariances. Thank you, and we are happy to take your questions.</aside>
+
+<p class="limits-line"><b>Limitations &amp; Next Steps:</b> single indoor room (cross-environment test on <i>dichasus-015x</i>), synthetic white pilot noise, Kronecker-structured GMM covariances to cut parameters, wider bandwidth blocks, and QPSK/16-QAM BER.</p>
+
+<div class="foot"><span class="who">Speaker 4 · Joint Extension, Complexity &amp; Summary</span><span>Thank you — Questions?</span><span>11 / 11</span></div>
+<aside>[Speaker 4 — ~45s, close decisively!] So to answer the question we opened with, here is our practical receiver playbook. First, inside a narrow frequency block with reliable SNR, stick with covariance LMMSE—fast, 0.57 microseconds, and unbeaten across 84 test settings. Second, if your SNR estimate is unreliable, a blind MLP is cheap insurance—within 0.29 dB up to 20 dB SNR. Third, learned priors genuinely shine across antennas when pilots are scarce—up to +5.85 dB with GMM—provided future work compresses its 64× compute cost via Kronecker covariances and tests cross-room generalization on dichasus-015x. Below is each teammate's exact contribution to this work. Thank you very much—we'd love to take your questions!</aside>
 </section>
 </div>
 <div class="notes-panel" id="notes"></div>

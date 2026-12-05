@@ -1,30 +1,35 @@
 <section id="methods" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 3 · METHODS &amp; ALTERNATIVES</p>
-  <span class="speaker-badge">Speaker 3 · Neural Models &amp; 64-sc</span>
-</div>
-<h2>Methods compared and alternatives considered</h2>
-<div class="cols">
-  <div class="col">
-    <h3>Within a 64-subcarrier block</h3>
-    <p class="item">Linear &amp; natural cubic-spline <b>interpolation</b> (no statistics or SNR needed)</p>
-    <p class="item key"><b>LMMSE</b> with training mean/covariance (~508k vectors): reference for every gain</p>
-    <p class="item"><b>MLP (2 × 128 ReLU, ~33k params)</b>, four variants: plain MSE, relative-error loss, LMMSE + residual MLP, and blind (no SNR input)</p>
-    <p class="item">16, 8, or 4 pilots · 0–30 dB · 3 training seeds · best-epoch selection</p>
+<p class="kicker">05 · The Physical Hinge &amp; Models Compared</p>
+<h2>Frequency is nearly a 2D line — antennas open a curved manifold</h2>
+
+<div class="split-55">
+  <div>
+    <img class="seamless-img" src="../../fig/s_spectrum.png" alt="Cumulative covariance energy: 2 eigenmodes carry 99.99% of 64-subcarrier energy, vs 28 modes for 99% of 32x16 joint energy.">
   </div>
-  <div class="col">
-    <h3>Joint extension: 32 antennas × 16 subcarriers</h3>
-    <p class="item key"><b>Joint LMMSE</b> with the 512 × 512 training covariance</p>
-    <p class="item"><b>GMM estimator</b>: EM from k-means (K ≤ 64, shrunk covariances, 3 seeds)</p>
-    <p class="item"><b>Joint MLP (2 × 512, ~789k params)</b>, plain &amp; residual (common-phase augmentation)</p>
-    <p class="item">Pilots on 32 × 4 or 8 × 4 (antenna × sc) · 0–30 dB · 3 seeds</p>
+  <div>
+    <div class="track-block">
+      <h3>Track A · Frequency-Only (64 Subcarriers)</h3>
+      <ul class="track-list">
+        <li><b>Baselines:</b> linear &amp; cubic-spline interpolation; training-covariance <b>LMMSE</b></li>
+        <li><b>4 MLP variants (2 × 128 ReLU, 33k params, 3 seeds):</b> Plain MSE, Relative-error loss (weighted by 1/ε(σ²)), LMMSE + Residual MLP, and Blind (no SNR input)</li>
+        <li><b>Sweep:</b> 16, 8, or 4 pilots × 0–30 dB SNR + full mismatch grid</li>
+      </ul>
+    </div>
+
+    <div class="track-block joint">
+      <h3>Track B · Joint Antenna–Frequency (32 × 16 = 512)</h3>
+      <ul class="track-list">
+        <li><b>Joint LMMSE</b> (512 × 512 covariance) vs. <b>GMM</b> (K ≤ 64, shrunk local covariances, 3 seeds) vs. <b>Joint MLP / Residual</b> (2 × 512, 789k params, phase-augmented)</li>
+        <li><b>Pilot patterns:</b> all 32 antennas × 4 sc, or sparse 8 antennas × 4 sc</li>
+      </ul>
+    </div>
+
+    <p class="design-footnote">
+      <b>Alternatives considered:</b> Single-snapshot input is a short 1D pilot vector (not a 2D time–frequency image), so we used MLPs over CNNs (ChannelNet/ReEsNet). A wider <b>3 × 256 MLP</b> tested on validation was worse at 30 dB (−1.92 / −1.14 dB) and dropped.
+    </p>
   </div>
 </div>
-<div class="strip">
-  <div class="strip-item"><b>Why MLP over 2D CNN (ChannelNet/ReEsNet)?</b> Single-snapshot input is a short 1D pilot vector, not a 2D time–frequency grid.</div>
-  <div class="strip-item"><b>Wider 3 × 256 MLP tested?</b> Yes on validation (seed 0); worse at 30 dB (−1.92 / −1.14 dB), so not carried to test.</div>
-  <div class="strip-item"><b>Why add spatial dimension?</b> 2 modes hold 99.99% of 64-sc energy, vs. 28 modes for 99% of 512-dim joint energy.</div>
-</div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>6 / 11</p></div>
-<aside>[Speaker 3 — ~55s] I led the neural network design, training across three seeds, and the 64-subcarrier evaluation including SNR mismatch. On the 64-subcarrier block we compare linear and cubic-spline interpolation, LMMSE, and four 2-by-128 MLP variants: plain MSE, relative-error weighted loss to protect high-SNR accuracy, a residual MLP correcting LMMSE, and a blind MLP without SNR input. Why MLPs instead of CNNs like ChannelNet or ReEsNet? Because one snapshot is a short 1D pilot vector rather than a 2D image. We also tested a wider 3-by-256 network on validation, which performed worse at 30 dB and was not carried forward. On the right is our 512-dimensional joint antenna-frequency extension comparing Joint LMMSE, GMM, and larger 2-by-512 joint MLPs.</aside>
+
+<div class="foot"><span class="who">Speaker 3 · Neural Models, 64-sc &amp; Mismatch</span><span>Group 12 · MCE 5901</span><span>6 / 11</span></div>
+<aside>[Speaker 3 — ~55s, connect the left spectrum directly to the two tracks!] I led the neural network design, 3-seed training, and the 64-subcarrier evaluation. Look at the training covariance spectrum on the left—it basically predicts our entire test set before we even run it. Inside a single 3.1-MHz frequency block, the green curve hits 99.99% energy in just TWO eigenmodes. It's practically a 2D linear subspace! That's why we designed Track A with four targeted MLP variants—including relative-error loss for high SNR, a residual link on top of LMMSE, and a blind variant without SNR input—and why we tested and dropped a wider 3×256 MLP on validation. By contrast, the orange curve stacks all 32 antennas: it takes 28 modes to reach 99% energy even though the robot only moves in 2D space. That curved manifold motivates Track B, where we test GMM and larger joint MLPs. Let's see what actually happened on the held-out test run 0057.</aside>
 </section>

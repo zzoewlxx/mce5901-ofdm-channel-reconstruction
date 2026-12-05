@@ -1,15 +1,59 @@
 <section id="protocol" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 2 · EVALUATION PROTOCOL</p>
-  <span class="speaker-badge">Speaker 2 · Formulation &amp; Protocol</span>
+<p class="kicker">04 · The Leakage Trap &amp; Anti-Hype Protocol</p>
+<h2>How easily a learned model looks better — and how we prevented it</h2>
+
+<div class="mirage-band">
+  <div>
+    <p class="mirage-num">+1–2 dB</p>
+    <p class="mirage-sub">A FAKE MLP WIN</p>
+  </div>
+  <div class="mirage-text">
+    <h3>Plot twist from our pilot check: per-snapshot power normalization leaks ‖h‖</h3>
+    <p>Normalizing each snapshot by its own true power forces every channel onto a unit sphere — handing the network the true channel norm that a real receiver never knows. Switching to <b>one global training scale</b> made that 1–2 dB advantage vanish immediately.</p>
+  </div>
 </div>
-<h2>A protocol that cannot flatter the learned model</h2>
-<div class="grid2">
-  <div class="card"><h3>One global scale</h3><p class="ctext">Normalizing each snapshot by its own true power leaks ‖<b>h</b>‖. In our pilot check it gave the MLP a fake 1–2 dB advantage over LMMSE.</p></div>
-  <div class="card"><h3>Separate selection &amp; reporting</h3><p class="ctext">Run 0056 is split into 50-snapshot blocks: even blocks choose ρ, (K, α), and best epoch; odd blocks (52 blocks) report validation numbers.</p></div>
-  <div class="card"><h3>Paired block bootstrap</h3><p class="ctext">All methods share identical pilots, noise realizations, and resampled blocks (B = 2000). Verified against 200-snapshot merged blocks.</p></div>
-  <div class="card"><h3>Frozen before the single test run</h3><p class="ctext">Models and rules were locked in <code>frozen.json</code> before touching run 0057: “better” requires 95% CI &gt; 0 <b>and</b> gain ≥ 0.1 dB.</p></div>
+
+<div class="pipeline-wrap">
+  <svg width="1712" height="164" viewBox="0 0 1712 164" xmlns="http://www.w3.org/2000/svg">
+    <!-- Stage 1 -->
+    <rect x="0" y="18" width="380" height="128" rx="10" fill="#FFFFFF" stroke="#0A7A5A" stroke-width="2.5"/>
+    <text x="24" y="54" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#0A7A5A">1 · FIT ONLY</text>
+    <text x="24" y="88" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#141D2E">Runs 0053–0055</text>
+    <text x="24" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="20" fill="#5A6577">Global scale c, μ, C, GMM, MLPs</text>
+
+    <path d="M388 82 L434 82" stroke="#94A3B8" stroke-width="3" marker-end="url(#arr)"/>
+    <!-- Stage 2 -->
+    <rect x="444" y="18" width="400" height="128" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+    <text x="468" y="54" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#D97706">2 · SEPARATE VAL BLOCKS</text>
+    <text x="468" y="88" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#141D2E">Run 0056 (50-snap)</text>
+    <text x="468" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="20" fill="#5A6577">Even: tune ρ, (K,α), epoch · Odd: report</text>
+
+    <path d="M852 82 L898 82" stroke="#94A3B8" stroke-width="3"/>
+    <polygon points="894,74 910,82 894,90" fill="#94A3B8"/>
+    <polygon points="430,74 446,82 430,90" fill="#94A3B8"/>
+    <!-- Stage 3 -->
+    <rect x="910" y="18" width="376" height="128" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5"/>
+    <text x="934" y="54" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#2563EB">3 · PAIRED UNCERTAINTY</text>
+    <text x="934" y="88" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#141D2E">Block Bootstrap</text>
+    <text x="934" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="18" fill="#5A6577">Same noise · 3 seeds · 50/200-snap CI</text>
+
+    <path d="M1294 82 L1340 82" stroke="#94A3B8" stroke-width="3"/>
+    <polygon points="1336,74 1352,82 1336,90" fill="#94A3B8"/>
+    <!-- Stage 4 -->
+    <rect x="1352" y="18" width="360" height="128" rx="10" fill="#111A2C" stroke="#111A2C" stroke-width="2.5"/>
+    <text x="1376" y="54" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#5EEAD4">4 · FROZEN SINGLE TEST</text>
+    <text x="1376" y="88" font-family="Space Grotesk, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">Run 0057 (1× Only)</text>
+    <text x="1376" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="17.5" fill="#CBD5E1">Better ⇔ 95% CI &gt; 0 &amp; gain ≥ 0.1 dB</text>
+  </svg>
+
+  <div class="pipe-notes">
+    <div class="pipe-note"><h4>Zero test peeking</h4><p>All loadings, GMM grids, and checkpoints were locked in <code>frozen.json</code> before touching run 0057.</p></div>
+    <div class="pipe-note"><h4>Matched pilot noise</h4><p>Every estimator receives identical pilots and identical wrong SNR values during mismatch tests.</p></div>
+    <div class="pipe-note"><h4>Correlation-aware CI</h4><p>Resampling 50- and 200-snapshot blocks prevents consecutive snapshots from inflating significance.</p></div>
+    <div class="pipe-note"><h4>Rehearsal verified</h4><p>Test script ran only after reproducing every validation metric bit-for-bit on run 0056.</p></div>
+  </div>
 </div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>5 / 11</p></div>
-<aside>[Speaker 2 — ~50s] A major lesson of our project is how easy it is to accidentally flatter a neural network. First, normalizing each snapshot by its own power leaks the true channel norm and created a fake 1 to 2 dB MLP gain in our pilot check; one global training scale removes that leak. Second, we split validation run 56 into alternating 50-snapshot blocks so tuning and reporting never touch the same data. Third, we compute paired block-bootstrap 95% confidence intervals—also cross-checked with 200-snapshot blocks—because consecutive snapshots are correlated. Finally, we froze all hyperparameters and judging criteria before running test run 57 exactly once. Next, Speaker 3 will present the models and our 64-subcarrier results.</aside>
+
+<div class="foot"><span class="who">Speaker 2 · Formulation &amp; Fair Protocol</span><span>Group 12 · MCE 5901</span><span>5 / 11</span></div>
+<aside>[Speaker 2 — ~50s, emphasize the plot twist!] Before showing any results, I want to share our biggest methodological surprise. In our very first pilot run, our MLP beat LMMSE by 1 to 2 dB—we almost celebrated! Then we audited why: normalizing each snapshot by its own true power secretly leaked the channel norm to the network. Once we switched to a single global scale from training data, that 2 dB gain completely disappeared. That taught us to build the four-stage anti-hype pipeline below: fit only on runs 53–55; split validation run 56 into alternating 50-snapshot blocks so tuning and reporting never overlap; use paired block bootstrap—double-checked with 200-snapshot blocks—over 3 seeds; and lock every choice in frozen.json before evaluating run 57 exactly once. Speaker 3 will now reveal why the channel geometry predicts what happens next.</aside>
 </section>

@@ -1,11 +1,26 @@
 <section id="r-gain" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 3 · RESULT 2 · TEST RUN 0057</p>
-  <span class="speaker-badge">Speaker 3 · Neural Models &amp; 64-sc</span>
+<p class="kicker">07 · Test Run 0057 · The 64-Subcarrier MLP Verdict</p>
+<h2>As the 2-mode spectrum predicted, MLPs add zero accuracy on frequency</h2>
+
+<div class="hero-banner">
+  <div class="hero-zero">
+    <p class="big">0 / 84</p>
+    <p class="cap">MLP cells beat LMMSE under the frozen rule<br><span style="font-size:20px; font-weight:400; color:#5A6577;">4 variants × 3 pilot densities × 7 SNRs · verified on 50 &amp; 200-snapshot blocks</span></p>
+  </div>
+  <div class="mini-stats">
+    <div class="mini-stat"><p class="mv" style="color:#D94E28;">35</p><p class="ml">cells strictly worse</p></div>
+    <div class="mini-stat"><p class="mv">49</p><p class="ml">within ±0.1 dB</p></div>
+    <div class="mini-stat"><p class="mv" style="color:#0A7A5A;">&lt; 0.005 dB</p><p class="ml">residual MLP Δ</p></div>
+  </div>
 </div>
-<h2>No MLP variant beats LMMSE: 0 of 84 settings</h2>
-<img class="fig" src="../../fig/s_gain.png" alt="Gain of four MLP variants over LMMSE versus pilot SNR for 16, 8 and 4 pilots.">
-<p class="note">35 cells are worse, 49 lie within ±0.1 dB; plain MLP loses <b>0.93–1.56 dB</b> at 30 dB (weighted loss halves this to 0.33–0.57 dB). Why: 2 eigenmodes carry <b>99.99%</b> of the 3.1-MHz block energy.</p>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>8 / 11</p></div>
-<aside>[Speaker 3 — ~55s] This plot shows the paired gain of all four MLP variants over LMMSE with 95% block-bootstrap intervals; positive means better. Across 4 variants, 3 pilot densities, and 7 SNRs—84 cells in total—zero cells beat LMMSE under our frozen rule, confirmed with both 50- and 200-snapshot blocks. Up to 15 dB all variants stay within 0.2 dB; at 30 dB the plain MLP drops by 0.9 to 1.6 dB due to approximation error. The relative-error loss halves that high-SNR gap, and the residual MLP shrinks its correction to nearly zero. The physical reason: two eigenmodes hold 99.99% of the block energy, leaving virtually nothing nonlinear for an MLP to exploit.</aside>
+
+<div style="flex:1; display:flex; flex-direction:column; justify-content:center; margin-top:12px;">
+  <img class="seamless-img" style="max-height:520px;" src="../../fig/s_gain.png" alt="Paired gain of four MLP variants over LMMSE on test run 0057.">
+  <p style="font-size:23px; color:#475569; margin-top:10px; text-align:center;">
+    Plain MLP stays within 0.07 dB up to 15 dB, then drops <b>0.93–1.56 dB at 30 dB</b> (relative-error loss cuts this to 0.33–0.57 dB). Residual MLP shrinks its own correction to zero.
+  </p>
+</div>
+
+<div class="foot"><span class="who">Speaker 3 · Neural Models, 64-sc &amp; Mismatch</span><span>Group 12 · MCE 5901</span><span>8 / 11</span></div>
+<aside>[Speaker 3 — ~55s, punch the 0 out of 84!] Zooming into the paired gain over LMMSE, the verdict is unmistakable: zero out of 84 settings beat LMMSE—same result whether we bootstrap 50- or 200-snapshot blocks. Thirty-five cells are strictly worse, and the other 49 sit inside plus-or-minus 0.1 dB. Above 20 dB SNR, the plain MLP's own approximation error surfaces, losing up to 1.6 dB at 30 dB; relative-error weighting cuts that gap in half, and the residual network literally learns to turn itself off, differing from LMMSE by less than 0.005 dB. That matches the 2-eigenmode spectrum we just saw—and costs 16× the MACs for no gain. So is the 64-subcarrier MLP useless? Not quite—look what happens when we break LMMSE's key assumption.</aside>
 </section>

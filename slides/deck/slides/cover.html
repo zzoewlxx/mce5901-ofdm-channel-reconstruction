@@ -1,17 +1,29 @@
 <section id="cover" class="dark" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">MCE5901 · GROUP 12 · 18 DECEMBER 2026</p>
-  <span class="speaker-badge">10 min Talk + 2 min Q&amp;A</span>
+<!-- Subtle OFDM multipath frequency-response waveform SVG backdrop -->
+<svg class="cover-bg-svg" viewBox="0 0 1020 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0 280 C 120 120, 220 360, 360 190 C 490 35, 620 330, 760 175 C 860 70, 940 240, 1020 140" stroke="#5EEAD4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M0 320 C 140 190, 260 390, 410 240 C 540 110, 670 340, 810 220 C 900 145, 960 265, 1020 200" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="10 10"/>
+  <g fill="#5EEAD4">
+    <circle cx="90" cy="215" r="7"/><circle cx="230" cy="260" r="7"/><circle cx="370" cy="182" r="7"/>
+    <circle cx="515" cy="165" r="7"/><circle cx="660" cy="245" r="7"/><circle cx="805" cy="145" r="7"/><circle cx="950" cy="185" r="7"/>
+  </g>
+</svg>
+
+<div class="cover-wrap">
+  <p class="kicker">MCE 5901 · Group 12 · 18 December 2026</p>
+  <h1>OFDM Channel Reconstruction<br>from Sparse Noisy Pilots</h1>
+  <div class="cover-bar"></div>
+  <p class="cover-hook">Many papers claim neural networks beat classical LMMSE.<br>We tested that claim on real measured indoor CSI — and found where learning fails, where it protects you, and where it truly wins.</p>
+  <div class="cover-authors">
+    <div class="author-list">
+      Zhengyang Feng <span>(225010324)</span> &nbsp;·&nbsp; Hao Xie <span>(226010063)</span><br>
+      Hengyue San <span>(226010043)</span> &nbsp;·&nbsp; Peiyu Zhong <span>(225010390)</span>
+    </div>
+    <div class="cover-meta">
+      School of Science and Engineering<br>
+      The Chinese University of Hong Kong, Shenzhen
+    </div>
+  </div>
 </div>
-<h1>OFDM Channel Reconstruction from Sparse Noisy Pilots</h1>
-<div class="rule"></div>
-<p class="cover-sub">When does a learned estimator beat LMMSE on measured CSI?</p>
-<p class="cover-names">Zhengyang Feng (225010324) · Hao Xie (226010063) · Hengyue San (226010043) · Peiyu Zhong (225010390)</p>
-<div class="roadmap">
-  <div class="road-pill"><p class="rtag">PART 1 · SPEAKER 1</p><p class="rdesc">Problem, Literature &amp; Measured Data</p></div>
-  <div class="road-pill"><p class="rtag">PART 2 · SPEAKER 2</p><p class="rdesc">Formulation &amp; Fair Protocol</p></div>
-  <div class="road-pill"><p class="rtag">PART 3 · SPEAKER 3</p><p class="rdesc">64-sc Models, Results &amp; Mismatch</p></div>
-  <div class="road-pill"><p class="rtag">PART 4 · SPEAKER 4</p><p class="rdesc">Joint GMM, Cost &amp; Takeaways</p></div>
-</div>
-<aside>[Speaker 1 — ~20s] Good morning. We are Group 12. Our project asks when a learned channel estimator truly beats classical LMMSE on real measured OFDM channels. Each of us will present the part we led: I will cover the problem, literature, and dataset; Speaker 2 will present the mathematical formulation and leakage-free protocol; Speaker 3 will present the 64-subcarrier models and SNR mismatch; and Speaker 4 will cover the joint antenna-frequency extension, cost, and conclusions.</aside>
+<aside>[Speaker 1 — ~25s, conversational] Good morning everyone, we are Group 12. If you browse recent wireless ML papers, you'll see neural networks beating classical channel estimation everywhere—often by several dB. We wanted to know: does that actually hold up on real measured channels against a properly trained LMMSE baseline? Today we'll walk you through what happened when we put that claim to a strict test on real indoor measurements—including a surprising leakage trap we caught early, a clear negative result across frequency, and a dramatic comeback across antennas.</aside>
 </section>

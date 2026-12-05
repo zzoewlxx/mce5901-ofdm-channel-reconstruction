@@ -1,31 +1,33 @@
 <section id="question" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 1 · PROBLEM &amp; LITERATURE</p>
-  <span class="speaker-badge">Speaker 1 · Problem &amp; Data</span>
-</div>
-<h2>When does a learned estimator help over LMMSE?</h2>
-<div class="cards">
-  <div class="card"><h3>The task</h3><p class="ctext">A receiver observes noisy pilots on 16, 8, or 4 of 64 subcarriers and must reconstruct the remaining channel coefficients.</p></div>
-  <div class="card"><h3>Why it matters</h3><p class="ctext">Every pilot occupies a resource element that could carry data; better denoising and interpolation lower pilot overhead.</p></div>
-  <div class="card"><h3>Our research question</h3><p class="ctext">Across pilot SNR (0–30 dB), pilot density, noise-level mismatch, and spatial dimension, when does learning beat LMMSE?</p></div>
-</div>
-<div class="lit-box">
-  <p class="lit-title">State-of-the-Art Literature Landscape</p>
-  <div class="lit-grid">
-    <div class="lit-item">
-      <h4>1. Classical Estimators</h4>
-      <p><b>Coleri et al. (2002)</b> compared pilot interpolation; <b>Edfors et al. (1998)</b> derived SVD-LMMSE from frequency covariance — optimal among linear estimators.</p>
-    </div>
-    <div class="lit-item">
-      <h4>2. Deep Learning (Simulated)</h4>
-      <p><b>ChannelNet (Soltani, 2019)</b> &amp; <b>ReEsNet (Li, 2020)</b> report gains on simulated channels; <b>CeBed (Feriani, 2023)</b> shows baseline fairness matters (genie vs. practical LMMSE).</p>
-    </div>
-    <div class="lit-item">
-      <h4>3. Measured CSI (Spatial)</h4>
-      <p><b>GMM (Turan, 2022)</b> &amp; <b>VAE (Baur, 2024)</b> beat LMMSE across antennas on real data. <b>Gap:</b> does this hold across OFDM subcarriers, and jointly?</p>
+<p class="kicker">01 · The Problem &amp; Literature Tension</p>
+<h2>Real pilots are noisy — and simulated benchmarks flatter deep models</h2>
+
+<div class="split-58">
+  <div>
+    <img class="seamless-img" src="../../fig/s_demo_waveform.png" alt="Real DICHASUS snapshot with 8 noisy pilots showing linear interpolation tracking noise while LMMSE recovers the smooth channel.">
+  </div>
+  <div>
+    <div class="timeline">
+      <div class="t-node">
+        <p class="t-era">1998 – 2002 · Classical Foundations</p>
+        <p><b>Coleri et al. (2002)</b> benchmarked pilot interpolation; <b>Edfors et al. (1998)</b> introduced covariance LMMSE — provably optimal among linear estimators.</p>
+      </div>
+      <div class="t-node">
+        <p class="t-era">2019 – 2023 · Simulated Deep Learning</p>
+        <p><b>ChannelNet (2019)</b> &amp; <b>ReEsNet (2020)</b> report large gains on synthetic channels. <b>CeBed (Feriani, 2023)</b> revealed how baseline choices (e.g., genie LMMSE) distort comparisons.</p>
+      </div>
+      <div class="t-node">
+        <p class="t-era">2022 – 2024 · Real-World Spatial CSI</p>
+        <p><b>GMM (Turan, 2022)</b> &amp; <b>VAE (Baur, 2024)</b> beat LMMSE on measured <i>multi-antenna</i> arrays.</p>
+      </div>
+      <div class="t-node gap">
+        <p class="t-era">Our Question</p>
+        <p>On real measured OFDM CSI, <b>under what exact conditions</b> (SNR, pilot density, noise mismatch, or antenna dimension) does a learned estimator beat LMMSE?</p>
+      </div>
     </div>
   </div>
 </div>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>2 / 11</p></div>
-<aside>[Speaker 1 — ~55s] In pilot-based OFDM, the receiver estimates the channel at sparse pilots and infers the rest. Classical receivers use interpolation (Coleri 2002) or covariance-based LMMSE (Edfors 1998). Deep learning papers like ChannelNet and ReEsNet reported large gains, but mostly on simulated channels, and the CeBed benchmark showed that unfair or genie baselines distort comparisons. On real measured CSI, Turan (2022) and Baur (2024) showed GMM and VAE gains across antennas. We close the gap by testing both frequency-only and joint antenna-frequency reconstruction under a strict, practical protocol.</aside>
+
+<div class="foot"><span class="who">Speaker 1 · Problem, Literature &amp; Data</span><span>Group 12 · MCE 5901</span><span>2 / 11</span></div>
+<aside>[Speaker 1 — ~55s, point to the left plot first!] Look at the left plot—this is an actual measured indoor channel from our dataset. The receiver only gets those 8 noisy red crosses and has to recover the smooth black curve across all 64 subcarriers. Every pilot costs bandwidth, so better reconstruction means lower pilot overhead. Notice how linear interpolation zig-zags with the pilot noise, while LMMSE averages noise using channel covariance. On the right is why we picked this problem: classical LMMSE dates back to Edfors 1998; modern deep models like ChannelNet and ReEsNet mostly won on simulated channels, and CeBed showed baseline fairness is fragile. Recently, Turan and Baur showed GMM and VAE gains on measured spatial arrays—so we ask: does learning actually help across OFDM frequency subcarriers, or only when we bring antennas back in?</aside>
 </section>

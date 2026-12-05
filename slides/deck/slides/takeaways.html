@@ -1,21 +1,39 @@
 <section id="takeaways" class="dark" data-transition="fade">
-<div class="toprow">
-  <p class="eyebrow">PART 4 · CONCLUSIONS &amp; CONTRIBUTIONS</p>
-  <span class="speaker-badge">Speaker 4 · Joint GMM &amp; Summary</span>
+<p class="kicker">10 · Practical Receiver Playbook &amp; Contributions</p>
+<h2>When should a real OFDM receiver use learning?</h2>
+
+<table class="playbook">
+  <tr>
+    <th style="width:28%;">Operating Regime</th>
+    <th style="width:24%;">Recommended Estimator</th>
+    <th style="width:48%;">Test-Run 0057 Evidence &amp; Engineering Trade-off</th>
+  </tr>
+  <tr>
+    <td class="cond">Narrow frequency block (3.1 MHz), reliable SNR</td>
+    <td class="rec">Covariance LMMSE</td>
+    <td><b>0 / 84</b> MLP cells beat LMMSE; gains <b>1.7–9.7 dB</b> over linear interpolation at just <b>0.57 µs</b> (2k MACs).</td>
+  </tr>
+  <tr>
+    <td class="cond">Narrow block, unreliable or unknown SNR</td>
+    <td class="rec">Blind MLP (no SNR input)</td>
+    <td>Avoids LMMSE's asymmetric <b>2–20 dB</b> under-estimation cliff; stays within <b>0.29 dB</b> of ideal LMMSE up to 20 dB (3.9 µs).</td>
+  </tr>
+  <tr>
+    <td class="cond">Multi-antenna array with sparse antenna pilots</td>
+    <td class="rec">GMM / Residual Prior</td>
+    <td>Nonlinear spatial manifold pays off: GMM wins <b>8 / 8</b> settings (up to <b>+5.85 dB</b>), but requires structured compression to cut its <b>64×</b> compute bill.</td>
+  </tr>
+</table>
+
+<div class="team-strip">
+  <div class="t-member"><p class="tn">Speaker 1 · [Name]</p><p class="td">Literature review, DICHASUS TFRecord pipeline, offset calibration &amp; Δ⁴H CSI screening.</p></div>
+  <div class="t-member"><p class="tn">Speaker 2 · [Name]</p><p class="td">Math formulation (ridge equivalence), LMMSE/spline baselines, anti-leakage protocol &amp; bootstrap CI.</p></div>
+  <div class="t-member"><p class="tn">Speaker 3 · [Name]</p><p class="td">4 MLP variants across 3 seeds, 64-sc evaluation &amp; asymmetric SNR-mismatch analysis.</p></div>
+  <div class="t-member"><p class="tn">Speaker 4 · [Name]</p><p class="td">Joint 32×16 GMM &amp; joint MLPs, pinned single-core cost benchmark &amp; report/slides integration.</p></div>
 </div>
-<h2>Learning helps where the manifold is nonlinear &amp; pilots are scarce</h2>
-<div class="take">
-  <div class="takerow"><p class="tnum">1</p><p class="ttext"><b>Narrow 3.1-MHz block → use LMMSE:</b> 0 of 84 MLP cells beat LMMSE on test run 0057; LMMSE gains 1.7–9.7 dB over linear interpolation at 0.57 µs.</p></div>
-  <div class="takerow"><p class="tnum">2</p><p class="ttext"><b>Unreliable SNR estimate → blind MLP:</b> stays within ~0.3 dB of ideal LMMSE up to 20 dB, avoiding LMMSE's 2–20 dB under-estimation penalty.</p></div>
-  <div class="takerow"><p class="tnum">3</p><p class="ttext"><b>Across 32 antennas → GMM prior:</b> beats joint LMMSE in 8/8 settings (up to +5.9 dB), trading 64× MACs for spatial extrapolation.</p></div>
-</div>
-<div class="contrib-grid">
-  <div class="contrib-card"><p class="cname">Speaker 1 · [Name]</p><p class="cdesc">Literature synthesis, DICHASUS TFRecord pipeline, calibration &amp; CSI screening.</p></div>
-  <div class="contrib-card"><p class="cname">Speaker 2 · [Name]</p><p class="cdesc">Math formulation, LMMSE/spline baselines, leakage-free protocol &amp; bootstrap CI.</p></div>
-  <div class="contrib-card"><p class="cname">Speaker 3 · [Name]</p><p class="cdesc">4 MLP variants (3 seeds), 64-sc evaluation &amp; SNR-mismatch robustness analysis.</p></div>
-  <div class="contrib-card"><p class="cname">Speaker 4 · [Name]</p><p class="cdesc">Joint 32×16 GMM &amp; joint MLPs, single-core cost benchmark &amp; report/slides integration.</p></div>
-</div>
-<p class="note small" style="margin-top:18px; color:#9FB0C6;"><b>Limitations &amp; Future Work:</b> single indoor room (test next on dichasus-015x), synthetic white pilot noise, Kronecker mixture covariances, wider blocks &amp; QPSK/16-QAM BER. &nbsp;·&nbsp; Code: github.com/zzoewlxx/mce5901-ofdm-channel-reconstruction</p>
-<div class="foot"><p>Group 12 · OFDM Channel Reconstruction · Thank you — Questions?</p><p>11 / 11</p></div>
-<aside>[Speaker 4 — ~50s] To conclude with practical receiver guidance. First, within a narrow 3-MHz block, use covariance-based LMMSE—no MLP beat it across 84 test settings. Second, when the noise level is unreliable, a blind MLP offers strong robustness within 0.3 dB up to 20 dB SNR. Third, learned priors truly shine across antennas when pilots are sparse: our GMM wins 8 of 8 joint settings by up to 5.9 dB, at 64 times the compute. At the bottom we summarize each team member's concrete contributions alongside key limitations—one room and synthetic pilot noise—and future directions like cross-room dichasus-015x and Kronecker covariances. Thank you, and we are happy to take your questions.</aside>
+
+<p class="limits-line"><b>Limitations &amp; Next Steps:</b> single indoor room (cross-environment test on <i>dichasus-015x</i>), synthetic white pilot noise, Kronecker-structured GMM covariances to cut parameters, wider bandwidth blocks, and QPSK/16-QAM BER.</p>
+
+<div class="foot"><span class="who">Speaker 4 · Joint Extension, Complexity &amp; Summary</span><span>Thank you — Questions?</span><span>11 / 11</span></div>
+<aside>[Speaker 4 — ~45s, close decisively!] So to answer the question we opened with, here is our practical receiver playbook. First, inside a narrow frequency block with reliable SNR, stick with covariance LMMSE—fast, 0.57 microseconds, and unbeaten across 84 test settings. Second, if your SNR estimate is unreliable, a blind MLP is cheap insurance—within 0.29 dB up to 20 dB SNR. Third, learned priors genuinely shine across antennas when pilots are scarce—up to +5.85 dB with GMM—provided future work compresses its 64× compute cost via Kronecker covariances and tests cross-room generalization on dichasus-015x. Below is each teammate's exact contribution to this work. Thank you very much—we'd love to take your questions!</aside>
 </section>
