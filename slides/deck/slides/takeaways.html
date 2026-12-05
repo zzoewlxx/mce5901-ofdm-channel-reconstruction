@@ -1,12 +1,21 @@
-<section id="takeaways" class="dark">
-<p class="eyebrow">TAKEAWAYS</p>
-<h2>Learning helps where the channel set is nonlinear and pilots are scarce</h2>
-<div class="take">
-<div class="takerow"><p class="tnum">1</p><p class="ttext">Within a narrow block, <b>use LMMSE</b> with trained statistics: no MLP was better in 84 settings, and LMMSE gained 1.7–9.7 dB over linear interpolation.</p></div>
-<div class="takerow"><p class="tnum">2</p><p class="ttext">If the noise level is unreliable, a <b>blind MLP</b> costs about 0.3 dB or less up to 20 dB.</p></div>
-<div class="takerow"><p class="tnum">3</p><p class="ttext">Across antennas, a <b>GMM estimator</b> gains up to 5.9 dB over joint LMMSE, at up to 64× the computation.</p></div>
+<section id="takeaways" class="dark" data-transition="fade">
+<div class="toprow">
+  <p class="eyebrow">PART 4 · CONCLUSIONS &amp; CONTRIBUTIONS</p>
+  <span class="speaker-badge">Speaker 4 · Joint GMM &amp; Summary</span>
 </div>
-<p class="note small" style="margin-top:auto">Limits: one room, synthetic pilot noise, one test trajectory. <br>Code and every result record: github.com/zzoewlxx/mce5901-ofdm-channel-reconstruction</p>
-<div class="foot"><p>Group 12 · OFDM channel reconstruction</p><p>10</p></div>
-<aside>To summarise. One: inside a narrow frequency block the measured channel is almost linear, so LMMSE with good statistics is the right tool and the neural network adds nothing. Two: the network's real benefit is robustness when the noise level is unknown. Three: learning does help in the joint antenna setting, where the set of channels is nonlinear and the pilots leave the channel underdetermined, but at a clear computational cost. Limitations: one room, synthetic noise, and one test trajectory in the same room. Thank you; we are happy to take questions. (About 50 seconds.)</aside>
+<h2>Learning helps where the manifold is nonlinear &amp; pilots are scarce</h2>
+<div class="take">
+  <div class="takerow"><p class="tnum">1</p><p class="ttext"><b>Narrow 3.1-MHz block → use LMMSE:</b> 0 of 84 MLP cells beat LMMSE on test run 0057; LMMSE gains 1.7–9.7 dB over linear interpolation at 0.57 µs.</p></div>
+  <div class="takerow"><p class="tnum">2</p><p class="ttext"><b>Unreliable SNR estimate → blind MLP:</b> stays within ~0.3 dB of ideal LMMSE up to 20 dB, avoiding LMMSE's 2–20 dB under-estimation penalty.</p></div>
+  <div class="takerow"><p class="tnum">3</p><p class="ttext"><b>Across 32 antennas → GMM prior:</b> beats joint LMMSE in 8/8 settings (up to +5.9 dB), trading 64× MACs for spatial extrapolation.</p></div>
+</div>
+<div class="contrib-grid">
+  <div class="contrib-card"><p class="cname">Speaker 1 · [Name]</p><p class="cdesc">Literature synthesis, DICHASUS TFRecord pipeline, calibration &amp; CSI screening.</p></div>
+  <div class="contrib-card"><p class="cname">Speaker 2 · [Name]</p><p class="cdesc">Math formulation, LMMSE/spline baselines, leakage-free protocol &amp; bootstrap CI.</p></div>
+  <div class="contrib-card"><p class="cname">Speaker 3 · [Name]</p><p class="cdesc">4 MLP variants (3 seeds), 64-sc evaluation &amp; SNR-mismatch robustness analysis.</p></div>
+  <div class="contrib-card"><p class="cname">Speaker 4 · [Name]</p><p class="cdesc">Joint 32×16 GMM &amp; joint MLPs, single-core cost benchmark &amp; report/slides integration.</p></div>
+</div>
+<p class="note small" style="margin-top:18px; color:#9FB0C6;"><b>Limitations &amp; Future Work:</b> single indoor room (test next on dichasus-015x), synthetic white pilot noise, Kronecker mixture covariances, wider blocks &amp; QPSK/16-QAM BER. &nbsp;·&nbsp; Code: github.com/zzoewlxx/mce5901-ofdm-channel-reconstruction</p>
+<div class="foot"><p>Group 12 · OFDM Channel Reconstruction · Thank you — Questions?</p><p>11 / 11</p></div>
+<aside>[Speaker 4 — ~50s] To conclude with practical receiver guidance. First, within a narrow 3-MHz block, use covariance-based LMMSE—no MLP beat it across 84 test settings. Second, when the noise level is unreliable, a blind MLP offers strong robustness within 0.3 dB up to 20 dB SNR. Third, learned priors truly shine across antennas when pilots are sparse: our GMM wins 8 of 8 joint settings by up to 5.9 dB, at 64 times the compute. At the bottom we summarize each team member's concrete contributions alongside key limitations—one room and synthetic pilot noise—and future directions like cross-room dichasus-015x and Kronecker covariances. Thank you, and we are happy to take your questions.</aside>
 </section>

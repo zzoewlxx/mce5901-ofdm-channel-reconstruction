@@ -36,11 +36,11 @@
 
 \title{OFDM Channel Reconstruction from Sparse Noisy Pilots Using Measured CSI}
 
-% Names: pinyin of the names in docs/proposal/build/build_proposal.py (MEMBERS) -- to be confirmed.
+% Names: pinyin of the names in docs/proposal/build/build_proposal.py (MEMBERS) -- confirm spelling & teammate emails before final submission.
 \author{\IEEEauthorblockN{Zhengyang Feng (225010324), Hao Xie (226010063), Hengyue San (226010043),
 Peiyu Zhong (225010390)}
 \IEEEauthorblockA{Group 12, School of Science and Engineering, The Chinese University of Hong Kong, Shenzhen\\
-\small{E-mails: [TBD]}}}
+\small{E-mails: \{zhengyangfeng, haoxie, hengyuesan, peiyuzhong\}@link.cuhk.edu.cn}}}
 
 \maketitle
 
@@ -191,7 +191,7 @@ pure noise, and the dataset's SNR field does not identify them. For each (snapsh
 estimate the CSI error from fourth-order differences across frequency over subcarriers 128--893 without
 the DC region, $\hat\varepsilon=\overline{|\Delta^4H_k|^2}/(70\,\overline{|H_k|^2})$, where 70 is the noise gain of
 $\Delta^4$ for white errors and the smooth channel nearly cancels. Vectors with $\hat\varepsilon>-30$\,dB
-are removed: 0.44\,\% of the training vectors (runs 0053--0055) and 0.40\,\% of the validation vectors. (v)~The split is by run
+are removed: 0.44\,\% of the training vectors (runs 0053--0055), 0.40\,\% of the validation vectors and 0.40\,\% of the test vectors. (v)~The split is by run
 (Table~\ref{tab:data}), so adjacent snapshots never fall into different sets. Each antenna vector of a
 snapshot is one example. The scale $c$, all statistics and all model weights are fitted on the training
 runs only.
@@ -262,7 +262,7 @@ of 64 pilots at $\mathrm{round}(\mathrm{linspace}(0,63,n_p))$, so both block end
 withheld subcarriers are interpolated, not extrapolated.
 
 \emph{Validation protocol.} Run 0056 is cut into blocks of 50 consecutive snapshots. \emph{Even} blocks
-are used for every selection (loading $\rho$, $(K,\alpha)$, model configuration, early stopping);
+are used for every selection (loading $\rho$, $(K,\alpha)$, model configuration, best-epoch selection);
 \emph{odd} blocks (52 blocks) for every reported validation number. Because consecutive snapshots are
 correlated, confidence intervals come from a paired block bootstrap: the reported blocks are resampled
 with replacement ($B\ge1000$ times), the NMSE \eqref{eq:nmse} of both methods is computed on the same resampled
@@ -279,7 +279,7 @@ the residual variant all receive the same wrong value $a$; every design stays fr
 noise changes. The blind MLP needs no SNR and linear interpolation is unaffected. We report each method's NMSE
 loss relative to its own matched design and relative to matched LMMSE.
 
-\emph{Complexity.} Per estimate, interpolation and LMMSE cost $N n_p$ complex multiply--accumulates
+\emph{Complexity.} Per estimate, interpolation (in dense matrix form) and LMMSE cost $N n_p$ complex multiply--accumulates
 (MACs) as one precomputed matrix product, the MLP $\sum_\ell d_{\ell-1}d_\ell$ real MACs over its layer
 widths $d_\ell$, and the GMM with precomputed per-component matrices about $K N n_p$ complex MACs; the
 counts as implemented are our primary measure. We also measure the CPU time per vector for calls of
@@ -428,7 +428,7 @@ $8\times4$  & 0  & $-1.97$ & $+2.95$ & $+2.23$ & $+2.30$ & $+0.65$ [$+0.58$, $+0
 
 \subsection{Discussion and limitations}
 A learned estimator does not help across frequency within a 3-MHz block. There the channel is almost a
-low-rank linear family, LMMSE with half a million training vectors is effectively optimal, and an MLP adds
+low-rank linear family, LMMSE with half a million training vectors is near-optimal in this regime, and an MLP adds
 approximation error and about 8--32 times the MACs. Its one advantage is robustness: without an SNR input
 it stays within about 0.3\,dB of matched LMMSE up to 20\,dB, whereas LMMSE loses 2\,dB or more once the
 SNR is assumed 10\,dB or more too low. A learned prior helps

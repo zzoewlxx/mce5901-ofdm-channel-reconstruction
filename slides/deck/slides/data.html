@@ -1,26 +1,28 @@
 <section id="data" data-transition="fade">
-<p class="eyebrow">DATA</p>
+<div class="toprow">
+  <p class="eyebrow">PART 1 · DATASET &amp; PREPROCESSING</p>
+  <span class="speaker-badge">Speaker 1 · Problem &amp; Data</span>
+</div>
 <h2>Measured channels: DICHASUS dichasus-005x</h2>
 <div class="cols">
-<div class="col">
-<p class="item key">Indoor, <b>non-line-of-sight</b>: a metal barrier blocks the direct path</p>
-<p class="item key"><b>32 receive antennas</b>, 1024 OFDM subcarriers, 50 MHz at 1.272 GHz</p>
-<p class="item key">Transmitter on a robot, five runs through one room</p>
-<p class="item">We keep a 64-subcarrier block (3.1 MHz) and add synthetic noise to the pilots</p>
-<p class="item">0.4 % of the vectors are pure noise and are screened out from the CSI itself</p>
+  <div class="col">
+    <p class="item key"><b>Indoor NLOS</b> (Euchner et al., WSA 2021): a metallic barrier blocks the line of sight as a robot moves across one room</p>
+    <p class="item key"><b>32 receive antennas</b>, 1,024 OFDM subcarriers, 50 MHz bandwidth at 1.272 GHz; per-antenna timing &amp; phase offsets calibrated</p>
+    <p class="item">We extract a <b>64-subcarrier block</b> (sc 256–319, 3.1 MHz) away from DC/edges and add controlled complex Gaussian pilot noise</p>
+    <p class="item"><b>CSI screening</b> via 4th-order frequency differences (&gt; −30 dB) removes pure-noise vectors (~0.40–0.44%) missed by the dataset SNR field</p>
+  </div>
+  <div class="col">
+    <div class="tablewrap">
+      <table>
+        <tr><th style="text-align:left">Split</th><th style="text-align:left">Runs</th><th style="text-align:right">Snapshots</th><th style="text-align:right">64-sc Vectors</th><th style="text-align:right">Joint Samples</th></tr>
+        <tr><td>Training</td><td>0053–0055</td><td style="text-align:right">15,940</td><td style="text-align:right">507,853</td><td style="text-align:right">15,404</td></tr>
+        <tr><td>Validation</td><td>0056 (even / odd)</td><td style="text-align:right">5,220</td><td style="text-align:right">83,502 / 82,871</td><td style="text-align:right">2,530 / 2,488</td></tr>
+        <tr><td><b>Test (once)</b></td><td><b>0057</b></td><td style="text-align:right"><b>5,001</b></td><td style="text-align:right"><b>159,400</b></td><td style="text-align:right"><b>4,807</b></td></tr>
+      </table>
+    </div>
+    <p class="note small soft">Split strictly by robot run so adjacent snapshots never leak across sets. All preprocessing parameters, statistics, and weights are fitted on runs 0053–0055 only.</p>
+  </div>
 </div>
-<div class="col">
-<div class="tablewrap">
-<table>
-<tr><th style="width:28%; text-align:left">Use</th><th style="width:28%; text-align:left">Runs</th><th style="width:22%; text-align:right">Snapshots</th><th style="width:22%; text-align:right">Vectors</th></tr>
-<tr><td>Training</td><td>0053–0055</td><td style="text-align:right">15,940</td><td style="text-align:right">507,853</td></tr>
-<tr><td>Validation</td><td>0056</td><td style="text-align:right">5,220</td><td style="text-align:right">166,373</td></tr>
-<tr><td>Test (once)</td><td>0057</td><td style="text-align:right">5,001</td><td style="text-align:right">159,400</td></tr>
-</table>
-</div>
-<p class="note small soft">Split by run, so neighbouring snapshots never fall into different sets. Each antenna of a snapshot is one 64-subcarrier vector.</p>
-</div>
-</div>
-<div class="foot"><p>Group 12 · OFDM channel reconstruction</p><p>3</p></div>
-<aside>We use the public DICHASUS dataset 005x from the University of Stuttgart: real channel measurements in a room where a metal barrier blocks the line of sight, with 32 receive antennas and 1024 subcarriers. The measured CSI is our ground truth; we add controlled noise to the pilots so that we can sweep the pilot SNR. Three runs are for training, one for validation, and the last run is the test set, which we evaluated exactly once at the very end. (About 50 seconds.)</aside>
+<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>3 / 11</p></div>
+<aside>[Speaker 1 — ~50s] I led the data pipeline and preprocessing. We use the public DICHASUS dichasus-005x dataset from the University of Stuttgart: real indoor non-line-of-sight measurements with 32 antennas and 1,024 subcarriers. After fftshift and offset calibration, we take a 64-subcarrier block of 3.1 MHz and add synthetic pilot noise so we can sweep 0 to 30 dB SNR. We also discovered about 0.4% pure-noise vectors that the dataset SNR field missed, and screened them using fourth-order frequency differences. Crucially, we split by robot run: runs 53–55 train, run 56 validates, and run 57 is held out for one final test. I will now hand over to Speaker 2 for the mathematical formulation and protocol.</aside>
 </section>

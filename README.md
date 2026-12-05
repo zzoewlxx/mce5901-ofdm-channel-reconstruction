@@ -22,7 +22,7 @@
 | ✅ | 扩展：天线 × 子载波联合 MLP，3 个种子（验证集，2026-11-26） | `experiments/07_joint_mlp/` |
 | ✅ | 计算成本：精确乘加次数 + 空闲机器上固定核心的计时（2026-11-26） | `experiments/05_complexity/` |
 | ✅ | 测试集 run 0057 上的唯一一次评估（2026-11-26）：先冻结方法清单，验证集演练完全复现后只运行一次 | `experiments/08_test_run/`，记录在 `results/20261126-2240_auto_test-0057/` |
-| ✅ | 最终报告（5 页，IEEE 格式）与汇报幻灯片（10 页，12 月 18 日） | `report/`、`slides/` |
+| ✅ | 最终报告（5 页，IEEE 格式）与汇报幻灯片（11 页，12 月 18 日） | `report/`、`slides/` |
 
 具体任务和负责人在 GitHub Issues 里登记，用 Projects 看板跟踪进度。
 
@@ -161,8 +161,10 @@ experiments/          每个阶段一个文件夹，脚本可以独立运行
   08_test_run/           测试集 run 0057 上的唯一一次评估（frozen.json + 演练 + 测试）
 results/              每次正式运行的结果（小文件），规则见 results/README.md
 docs/whitepaper.md    中文白皮书（入门首读），图在 docs/whitepaper_fig/（make_figures.py 从测试记录生成）
-docs/proposal/        提案（v1 是组员原稿，v2 是提交版）
-report/               最终报告（IEEE 会议模板，main.tex + reference.bib）
+docs/proposal/        提案（v1 是组员原稿，v4 是最终提交版）
+docs/qa_prep_bilingual.md  12 月 18 日汇报答辩中英双语 Q&A 应答清单
+report/               最终报告（IEEE 会议模板，main.tex + main.pdf + reference.bib）
+slides/               汇报幻灯片源码（deck/）、本地可演示 HTML（presentation.html）及导出 PDF（Group12_Presentation_MCE5901.pdf）
 data/                 本地数据（不进 git）
 external/             第三方参考代码（不进 git）
 ```
@@ -200,7 +202,7 @@ for rec in iter_file("data/raw/dichasus-005x/dichasus-0053.tfrecords"):
 
 数据划分固定为：
 - run 0053–0055：训练
-- run 0056：验证（调参、早停）
+- run 0056：验证（调参、最佳轮次选择）
 - run 0057：测试（只在最终评估用）
 
 所有预处理参数和协方差都只用训练数据拟合。
@@ -220,14 +222,14 @@ for rec in iter_file("data/raw/dichasus-005x/dichasus-0053.tfrecords"):
 3. 任务、问题、讨论结论都记在 Issues 里，每周看一次 Projects 看板。
 4. 任何结论都要能从 `results/` 里的 `run.json` 追溯到对应的代码版本。
 
-## 分工（待小组确认）
+## 分工与汇报分配（填入具体成员姓名后定稿）
 
-| 角色 | 负责内容 | 汇报时讲的部分 |
+| 角色 / 讲者 | 负责内容 | 汇报对应页（共 11 页） |
 |---|---|---|
-| 数据与信道分析 | 下载和读取数据；fftshift 与偏移补偿；选择子载波块；筛坏快照；分析信道平滑度和相干带宽 | 数据集与问题建模 |
-| 传统估计器 | 线性插值、样条插值、LMMSE（协方差估计与正则化）、计算复杂度 | 基线方法，以及 LMMSE 与岭回归的关系 |
-| 学习模型 | MLP 和残差变体的设计、训练、多随机种子 | 学习方法 |
-| 评估与鲁棒性 | SNR × 导频密度扫描、置信区间、噪声功率失配、可选误码率；整合报告 | 实验结果与结论 |
+| Speaker 1：问题、文献与数据 | 选题动机与文献综述（Coleri/Edfors/ChannelNet/ReEsNet/CeBed/Turan/Baur）；DICHASUS 数据读取、偏移补偿、坏样本筛选与数据划分 | Slide 1–3（封面、研究问题与文献、数据） |
+| Speaker 2：建模、协议与传统基线 | 信号模型、LMMSE（含岭回归等价性）与 GMM 公式推导；无泄露评估协议、配对 block bootstrap、冻结规则 | Slide 4–5（数学建模、评估协议） |
+| Speaker 3：学习模型、主实验与失配 | 4 种 MLP 变体（普通/加权/残差/盲）设计与多随机种子训练；64 子载波主结果与 SNR 失配鲁棒性分析 | Slide 6–9（方法对比、结果 1–3） |
+| Speaker 4：空频联合扩展、复杂度与总结 | 32×16 联合 GMM 与联合 MLP/残差扩展、计算复杂度分析、局限与结论总结 | Slide 10–11（结果 4 与复杂度、结论与团队贡献） |
 
 ## 时间线
 

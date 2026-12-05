@@ -1,8 +1,11 @@
 <section id="r-gain" data-transition="fade">
-<p class="eyebrow">RESULT 2 · TEST RUN</p>
+<div class="toprow">
+  <p class="eyebrow">PART 3 · RESULT 2 · TEST RUN 0057</p>
+  <span class="speaker-badge">Speaker 3 · Neural Models &amp; 64-sc</span>
+</div>
 <h2>No MLP variant beats LMMSE: 0 of 84 settings</h2>
-<img class="fig" src="/_blob/7052e28388656e1d5fa66d6990539950" alt="Gain of four MLP variants over LMMSE versus pilot SNR for 16, 8 and 4 pilots. All gains are at or below zero; the plain and blind MLPs fall to about minus 1 to minus 1.7 dB at 30 dB, and the residual MLP stays at zero." style="width:1320px; height:530px; object-fit:contain">
-<p class="note">All variants are within 0.2 dB up to 15 dB; the plain MLP is 0.9–1.6 dB worse at 30 dB. Why: two eigenmodes carry <b>99.99 %</b> of the block’s energy, so the problem is almost linear.</p>
-<div class="foot"><p>Group 12 · OFDM channel reconstruction</p><p>7</p></div>
-<aside>This is the gain of each MLP variant over LMMSE; positive would mean the MLP is better. Across 4 variants, 3 pilot densities and 7 SNRs, that is 84 settings, and in none of them is an MLP better under our frozen rule. Up to 15 dB they are within 0.2 dB. At high SNR the plain MLP loses about 1 to 1.6 dB: its own approximation error becomes visible. The residual MLP learns a correction of essentially zero. The reason is in the data: inside a 3 MHz block, two eigenmodes of the covariance carry 99.99 percent of the energy. The channel there is almost a two-dimensional linear family, and for that LMMSE with half a million training vectors is already nearly optimal. (About 75 seconds.)</aside>
+<img class="fig" src="../../fig/s_gain.png" alt="Gain of four MLP variants over LMMSE versus pilot SNR for 16, 8 and 4 pilots.">
+<p class="note">35 cells are worse, 49 lie within ±0.1 dB; plain MLP loses <b>0.93–1.56 dB</b> at 30 dB (weighted loss halves this to 0.33–0.57 dB). Why: 2 eigenmodes carry <b>99.99%</b> of the 3.1-MHz block energy.</p>
+<div class="foot"><p>Group 12 · OFDM Channel Reconstruction</p><p>8 / 11</p></div>
+<aside>[Speaker 3 — ~55s] This plot shows the paired gain of all four MLP variants over LMMSE with 95% block-bootstrap intervals; positive means better. Across 4 variants, 3 pilot densities, and 7 SNRs—84 cells in total—zero cells beat LMMSE under our frozen rule, confirmed with both 50- and 200-snapshot blocks. Up to 15 dB all variants stay within 0.2 dB; at 30 dB the plain MLP drops by 0.9 to 1.6 dB due to approximation error. The relative-error loss halves that high-SNR gap, and the residual MLP shrinks its correction to nearly zero. The physical reason: two eigenmodes hold 99.99% of the block energy, leaving virtually nothing nonlinear for an MLP to exploit.</aside>
 </section>
